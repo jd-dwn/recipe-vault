@@ -101,7 +101,7 @@ const Units = (() => {
   const text = (s, us) => s
     .replace(/\{C(\d+)\}/g, (_, c) => us ? round(c * 1.8 + 32, 25) + "°F" : c + "°C")
     .replace(/\{cm([\d.]+)\}/g, (_, c) => us ? frac(Math.max(.25, round(c / 2.54, .25))) + " inch" : c + " cm");
-  const name = (i, l, q, u) => { const p = INGREDIENTS[i].n[l].split("|"); const many = u ? u !== "pc" || (Array.isArray(q) ? q[1] : q) > 1 : false; return many && p[1] ? p[1] : p[0]; };
+  const name = (i, l, q, u) => { const p = INGREDIENTS[i].n[l].split("|"); const many = u && !VAGUE.includes(u) ? u !== "pc" || (Array.isArray(q) ? q[1] : q) > 1 : false; return many && p[1] ? p[1] : p[0]; };
 
   /* "3 eggs", "200 g flour", "1 cup bloem" -> { i, q, u }, or null when it isn't an ingredient we know. */
   const PARSE = { g: ["g", 1], gr: ["g", 1], gram: ["g", 1], grams: ["g", 1], kg: ["g", 1000], ml: ["ml", 1], cl: ["ml", 10], dl: ["ml", 100], l: ["ml", 1000], liter: ["ml", 1000], oz: ["g", 28.3495], lb: ["g", 453.592], lbs: ["g", 453.592], cup: ["cup", 1], cups: ["cup", 1], tsp: ["tsp", 1], tl: ["tsp", 1], tbsp: ["tbsp", 1], el: ["tbsp", 1], can: ["can", 1], cans: ["can", 1], blik: ["can", 1], blikken: ["can", 1], clove: ["clove", 1], cloves: ["clove", 1], teentje: ["clove", 1], teentjes: ["clove", 1] };

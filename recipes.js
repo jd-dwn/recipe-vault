@@ -6,7 +6,10 @@
      by    "cup" shows weights as cups in US mode, otherwise as oz and lb
    RECIPES: ing rows are { i: key, q: number or [low, high], u: unit, x: [en, nl] extra note, g: group title }
      units: g ml tsp tbsp cup pc can clove slice handful mug sprig | not scaled: splash pinch few | none: to taste
+     a step can have a third part, { min: 20, extra: 5 }: a timer of 20 min that then offers 5 more
      step text: {C180} is an oven temperature, {cm0.5} is a length. Both follow the EU/US button.
+     kitchen: ["Mom", "Mama"] shows "From the kitchen of Mom" | art: a drawing in art/, otherwise the category drawing is used
+   BASICS: what a kitchen usually has, for the "Always at home" list. on: ticked from the start
    After any change run: python3 tools/release.py */
 
 const INGREDIENTS = {
@@ -50,8 +53,29 @@ const INGREDIENTS = {
   bakingPowder: { n: ["baking powder", "bakpoeder"], a: "pantry", cup: 192 },
   darkChocolate: { n: ["dark chocolate", "pure chocolade"], a: "pantry", cup: 170 },
   egg: { n: ["egg|eggs", "ei|eieren"], a: "dairy" },
-  brownSugar: { n: ["light brown sugar", "lichtbruine suiker"], a: "pantry", cup: 213, by: "cup" }
+  brownSugar: { n: ["light brown sugar", "lichtbruine suiker"], a: "pantry", cup: 213, by: "cup" },
+  sugar: { n: ["sugar", "suiker"], a: "pantry", cup: 200, by: "cup" },
+  sunflowerOil: { n: ["sunflower oil", "zonnebloemolie"], a: "pantry", cup: 218 },
+  vinegar: { n: ["vinegar", "azijn"], a: "pantry", cup: 240 },
+  soySauce: { n: ["soy sauce", "sojasaus"], a: "spices", cup: 255 },
+  ketchup: { n: ["ketchup", "ketchup"], a: "spices", cup: 270 },
+  paprika: { n: ["paprika powder", "paprikapoeder"], a: "spices" },
+  cinnamon: { n: ["cinnamon", "kaneel"], a: "spices" },
+  rice: { n: ["rice", "rijst"], a: "pantry", cup: 190, by: "cup" },
+  pasta: { n: ["pasta", "pasta"], a: "pantry" },
+  stock: { n: ["stock cube|stock cubes", "bouillonblokje|bouillonblokjes"], a: "pantry" },
+  onion: { n: ["onion|onions", "ajuin|ajuinen"], a: "produce" },
+  milk: { n: ["milk", "melk"], a: "dairy", cup: 245 }
 };
+
+const BASICS = [
+  { g: ["Spices", "Kruiden"], i: ["salt", "pepper", "seaSalt", "oregano", "paprika", "cinnamon"] },
+  { g: ["Oils and sauces", "Olie en sauzen"], i: ["oliveOil", "sunflowerOil", "vinegar", "mustard", "soySauce", "ketchup", "mayo"] },
+  { g: ["Baking", "Bakken"], i: ["flour", "sugar", "powderedSugar", "brownSugar", "bakingPowder", "vanilla"] },
+  { g: ["Cupboard", "Kast"], i: ["rice", "pasta", "stock", "honey", "coffee", "onion", "garlic"] },
+  { g: ["Fridge", "Koelkast"], i: ["butter", "egg", "milk"] }
+];
+const BASICS_ON = ["salt", "pepper", "seaSalt", "oregano", "oliveOil", "sunflowerOil", "vinegar", "mustard", "flour", "sugar", "rice", "pasta", "stock"];
 
 const RECIPES = [
   {
@@ -94,7 +118,7 @@ const RECIPES = [
       ["Preheat the oven to {C180}. Drain the artichokes well and chop them coarsely.", "Verwarm de oven voor op {C180}. Laat de artisjokken goed uitlekken en hak ze grof."],
       ["Mix the cream cheese, mayonnaise and Parmesan. Add the garlic, lemon juice, pepper and salt and stir until creamy.", "Meng de roomkaas, mayonaise en Parmezaan. Voeg de look, het citroensap, peper en zout toe en roer romig."],
       ["Fold in the artichokes and chives.", "Spatel de artisjokken en bieslook eronder."],
-      ["Spread in an oven dish and bake for 20 to 25 min at {C180}, until golden and bubbling.", "Verdeel in een ovenschaal en bak 20 tot 25 min op {C180}, tot de dip goudbruin is en borrelt."]
+      ["Spread in an oven dish and bake for 20 to 25 min at {C180}, until golden and bubbling.", "Verdeel in een ovenschaal en bak 20 tot 25 min op {C180}, tot de dip goudbruin is en borrelt.", { min: 20, extra: 5 }]
     ],
     serve: ["Bread, crackers or veggie sticks, while it's warm", "Brood, crackers of groentesticks, lekker warm"]
   },
@@ -162,11 +186,11 @@ const RECIPES = [
       { i: "chocShavings" }
     ],
     steps: [
-      ["Beat the butter, powdered sugar, cream cheese, salt and vanilla for at least 10 min, until firm and fluffy.", "Klop de boter, bloemsuiker, roomkaas, zout en vanille minstens 10 min, tot een stevige en luchtige crème."],
+      ["Beat the butter, powdered sugar, cream cheese, salt and vanilla for at least 10 min, until firm and fluffy.", "Klop de boter, bloemsuiker, roomkaas, zout en vanille minstens 10 min, tot een stevige en luchtige crème.", { min: 10, extra: 2 }],
       ["Put a little buttercream in the middle of a serving plate, so the cake doesn't slide.", "Doe een beetje botercrème in het midden van een taartbord, zodat de taart niet schuift."],
       ["Dip the petit-beurre briefly in the coffee and lay a first layer. Spread with buttercream and add the next layer.", "Dip de petit-beurre kort in de koffie en leg een eerste laag. Bestrijk met botercrème en leg de volgende laag."],
       ["Keep going, with a layer of speculoos after every two layers of petit-beurre.", "Ga zo verder, met een laag speculoos na elke twee lagen petit-beurre."],
-      ["Finish with buttercream and lots of chocolate shavings. Leave in the fridge for 30 min.", "Eindig met botercrème en veel chocoladeschilfers. Zet 30 min in de koelkast."]
+      ["Finish with buttercream and lots of chocolate shavings. Leave in the fridge for 30 min.", "Eindig met botercrème en veel chocoladeschilfers. Zet 30 min in de koelkast.", { min: 30, extra: 10 }]
     ]
   },
   {
@@ -187,8 +211,8 @@ const RECIPES = [
       ["Mix the flour, baking powder and salt.", "Meng de bloem, het bakpoeder en het zout."],
       ["Melt the butter and chocolate over a pan of hot water (or carefully in the microwave). Let it cool a little.", "Smelt de boter en chocolade au bain-marie (of voorzichtig in de microgolfoven). Laat wat afkoelen."],
       ["Whisk the eggs and sugar until pale and foamy. Add the melted chocolate, then the dry ingredients. Mix only briefly, or the cookies turn hard and dry.", "Klop de eieren en suiker bleek en schuimig. Voeg de gesmolten chocolade toe en dan de droge ingrediënten. Meng maar kort, anders worden de koekjes hard en droog."],
-      ["Chill the dough for 1 hour.", "Laat het deeg 1 uur opstijven in de koelkast."],
-      ["Roll small balls, space them out on a lined tray and sprinkle with coarse sea salt. Bake for 15 min in a preheated oven at {C180}.", "Rol kleine balletjes, leg ze met ruimte ertussen op een bakplaat met bakpapier en bestrooi met grof zeezout. Bak 15 min in een voorverwarmde oven op {C180}."]
+      ["Chill the dough for 1 hour.", "Laat het deeg 1 uur opstijven in de koelkast.", { min: 60, extra: 10 }],
+      ["Roll small balls, space them out on a lined tray and sprinkle with coarse sea salt. Bake for 15 min in a preheated oven at {C180}.", "Rol kleine balletjes, leg ze met ruimte ertussen op een bakplaat met bakpapier en bestrooi met grof zeezout. Bak 15 min in een voorverwarmde oven op {C180}.", { min: 15, extra: 2 }]
     ]
   }
 ];
