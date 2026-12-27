@@ -147,5 +147,5 @@ button.sb{width:100%;border:0;padding:8px 0;justify-content:flex-start;align-ite
   .hist li{grid-template-columns:150px 1fr 40px}.stars.pick button{width:32px}.hist .stars{grid-column:1/-1;grid-row:2}.hist .hand{grid-row:3}.hist .sq{grid-column:3}
   .do .now .sb{font-size:25px}
 }
-@media(max-width:360px){.ct h2{font-size:15px}.ct{padding-right:12px}#cards li{grid-template-columns:92px minmax(0,1fr)}.athome ul{grid-template-columns:minmax(0,1fr)}.brand{font-size:19px}h1{font-size:23px}#nav a{font-size:14px}.chips.small button{max-width:100%}}
+@media(max-width:360px){.line{flex-wrap:wrap}.line button{flex:1}.fits li{grid-template-columns:70px minmax(0,1fr);gap:12px}.top{flex-wrap:wrap}#nav a span{font-size:13px}.ct h2{font-size:15px}.ct{padding-right:12px}#cards li{grid-template-columns:92px minmax(0,1fr)}.athome ul{grid-template-columns:minmax(0,1fr)}.brand{font-size:19px}h1{font-size:23px}#nav a{font-size:14px}.chips.small button{max-width:100%}}
 @media(prefers-reduced-motion:no-preference){.tm.up{animation:p 1s infinite alternate}@keyframes p{to{background:#d0483c}}.do span{transition:color .25s}}
