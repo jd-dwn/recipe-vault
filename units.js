@@ -105,18 +105,41 @@ const Units = (() => {
 
   /* "3 eggs", "200 g flour", "1 cup bloem" -> { i, q, u }, or null when it isn't an ingredient we know. */
   const PARSE = { g: ["g", 1], gr: ["g", 1], gram: ["g", 1], grams: ["g", 1], kg: ["g", 1000], ml: ["ml", 1], cl: ["ml", 10], dl: ["ml", 100], l: ["ml", 1000], liter: ["ml", 1000], oz: ["g", 28.3495], lb: ["g", 453.592], lbs: ["g", 453.592], cup: ["cup", 1], cups: ["cup", 1], tsp: ["tsp", 1], tl: ["tsp", 1], tbsp: ["tbsp", 1], el: ["tbsp", 1], can: ["can", 1], cans: ["can", 1], blik: ["can", 1], blikken: ["can", 1], clove: ["clove", 1], cloves: ["clove", 1], teentje: ["clove", 1], teentjes: ["clove", 1] };
-  function find(s) {
-    s = s.trim().toLowerCase();
-    return Object.keys(INGREDIENTS).find(k => INGREDIENTS[k].n.some(n => n.split("|").some(x => x.toLowerCase() === s)));
+  const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+  const ALL = Object.keys(INGREDIENTS).map(k => ({ k, n: INGREDIENTS[k].n.map(n => n.split("|").map(plain)), alt: (INGREDIENTS[k].alt || []).map(plain) }));
+  /* Exact match, in the language of the app first: "paprika" is a vegetable in Dutch and a spice in English. */
+  function find(s, l = 0) {
+    s = plain(s); if (!s) return;
+    const e = ALL.find(e => e.n[l].includes(s)) || ALL.find(e => e.alt.includes(s)) || ALL.find(e => e.n[1 - l].includes(s));
+    return e && e.k;
   }
-  function parse(s) {
+  function typos(a, b) {
+    let p = [...Array(b.length + 1).keys()];
+    for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; }
+    return p[b.length];
+  }
+  /* What someone may be typing, best first. Finds both languages and forgives a typo. */
+  function suggest(s, l, max = 7) {
+    s = plain(s); if (!s) return [];
+    const rate = (x, extra, other) => {
+      if (x === s) return extra; if (x.startsWith(s)) return 1 + extra;
+      if (x.split(/[ -]/).some(w => w.startsWith(s))) return 2 + extra;
+      if (s.length > 2 && !other && x.includes(s)) return 3 + extra;
+      return s.length > 3 && typos(s, x.slice(0, s.length + 1)) <= (s.length > 6 ? 2 : 1) ? 4 + extra : 99;
+    };
+    return ALL.map(e => ({ k: e.k, p: Math.min(...e.n[l].map(x => rate(x, 0)), ...e.alt.map(x => rate(x, .2)), ...e.n[1 - l].map(x => rate(x, .5, 1))) + (e.k.startsWith("x-") ? .1 : 0), len: e.n[l][0].length }))
+      .filter(e => e.p < 9).sort((a, b) => a.p - b.p || a.len - b.len).slice(0, max).map(e => e.k);
+  }
+  /* "2 cups flo" -> { q: 2, u: "cup", rest: "flo" } */
+  function split(s) {
     const m = s.trim().match(/^(\d+(?:[.,]\d+)?)\s*(?:x\s+)?(.*)$/i);
-    if (!m) return null;
-    const q = +m[1].replace(",", "."), w = m[2].trim().split(/\s+/), u = PARSE[(w[0] || "").toLowerCase()];
-    if (!(q > 0)) return null;
-    if (u && w.length > 1) { const i = find(w.slice(1).join(" ").replace(/^of /i, "")); if (i) return { i, q: q * u[1], u: u[0] }; }
-    const i = find(m[2]);
-    return i ? { i, q, u: "pc" } : null;
+    if (!m || !(+m[1].replace(",", ".") > 0)) return { rest: s.trim() };
+    const q = +m[1].replace(",", "."), w = m[2].trim().split(/\s+/), u = w.length > 1 && PARSE[w[0].toLowerCase()];
+    return u ? { q: q * u[1], u: u[0], rest: w.slice(1).join(" ").replace(/^of /i, "") } : { q, u: "pc", rest: m[2].trim() };
   }
-  return { show, scale, total, showTotal, text, name, parse, find, frac };
+  function parse(s, l) {
+    const p = split(s), i = find(p.rest, l);
+    return i ? { i, q: p.q, u: p.u } : null;
+  }
+  return { show, scale, total, showTotal, text, name, parse, find, split, suggest, plain, frac };
 })();

@@ -112,7 +112,9 @@ button.sb{width:100%;border:0;padding:8px 0;justify-content:flex-start;align-ite
 .timing{padding-bottom:110px}
 
 .gcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}[data-view=groceries] h1,[data-view=kitchen] h1,[data-view=backup] h1{margin-bottom:14px}
-#gform label{font-weight:700}.gf{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:6px}.gf input{grid-column:1/-1}
+#gform label{font-weight:700}#gform>label{display:block}#gnew{margin-top:12px}#gnew select{margin-top:4px}
+.cb{position:relative;flex:1}.cb ul{position:absolute;z-index:3;top:calc(100% + 4px);left:0;right:0;background:var(--card);border:1.600px solid var(--ink);border-radius:var(--wob);box-shadow:0 8px 22px rgb(50 25 15/.35);overflow:auto;max-height:min(400px,52dvh);overscroll-behavior:contain}
+.cb li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;padding:4px 14px;cursor:pointer;border-bottom:1px solid var(--rule)}.cb li:last-child{border:0}.cb small{color:var(--soft);font-style:italic;font-size:16px;text-align:right}.cb li[aria-selected=true]{background:var(--pen);color:var(--card)}.cb li[aria-selected=true] small{color:inherit}@media(hover:hover){.cb li:not([aria-selected=true]):hover{background:var(--paper)}}
 .pl h2{margin:22px 0 6px}
 .plan li{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr 44px;align-items:center}.plan a{font-weight:700}.plan .step{grid-row:2;margin-top:6px}.plan .step b{min-width:28px;text-align:center}
 .gtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:22px}.gtop .count,.gtop .acts{margin:0}
