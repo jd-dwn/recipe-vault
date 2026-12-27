@@ -14,6 +14,7 @@ const W = {
   make: ["What can I make?", "Wat kan ik maken?"], makei: ["Tap what's in your fridge. What you always have at home counts too.", "Tik aan wat er in je koelkast zit. Wat je altijd in huis hebt, telt ook mee."], fph: ["Add an ingredient", "Voeg een ingrediënt toe"], everything: ["You have everything", "Je hebt alles"], missing: ["Still need", "Nog nodig"], addmiss: ["Put on grocery list", "Op boodschappenlijst"], nomatch: ["Tap a few ingredients to see which of your recipes fit.", "Tik enkele ingrediënten aan om te zien welke recepten passen."], noneuse: ["None of your recipes use these yet.", "Geen enkel recept gebruikt dit al."], askc: ["Want ideas from the web?", "Zin in ideeën van het internet?"], askt: ["Copy this question and paste it to Claude. Found something you like? Ask to add it here.", "Kopieer deze vraag en plak ze bij Claude. Iets lekkers gevonden? Vraag om het hier toe te voegen."], askb: ["Copy the question", "Kopieer de vraag"], askd: ["Question copied", "Vraag gekopieerd"], clearf: ["Empty the fridge", "Koelkast leegmaken"], emptied: ["Fridge emptied", "Koelkast leeggemaakt"],
   home: ["Always at home", "Altijd in huis"], homei: ["These are skipped on your grocery list. Untick what you don't keep in.", "Deze komen niet op je boodschappenlijst. Vink uit wat je niet in huis hebt."], yours: ["Added by you", "Zelf toegevoegd"], hph: ["Fish sauce, kimchi, nori...", "Vissaus, kimchi, nori..."],
   skipped: ["Already at home", "Al in huis"], skiph: ["Running low? Put it on the list.", "Bijna op? Zet het op de lijst."], puton: ["Put on list", "Op de lijst"], framed: ["Backups only work in the real app, not in this preview.", "Back-ups werken enkel in de echte app, niet in deze preview."],
+  stopcook: ["Stop cooking", "Stoppen met koken"], stopped: ["Stopped cooking", "Gestopt met koken"], del: ["Delete", "Verwijder"], gone: ["deleted", "verwijderd"], swipe: ["Swipe an item to the left to delete it.", "Veeg een item naar links om het te verwijderen."],
   recipes: ["Recipes", "Recepten"], groceries: ["Groceries", "Boodschappen"], backup: ["Backup", "Back-up"],
   search: ["Dish or ingredient", "Gerecht of ingrediënt"], all: ["All", "Alles"], filters: ["Filters", "Filters"],
   st_all: ["All", "Alles"], st_no: ["Not tried yet", "Nog niet geprobeerd"], st_yes: ["Tried", "Geprobeerd"], st_fav: ["Favorites", "Favorieten"],
@@ -36,7 +37,7 @@ const W = {
 
 /* ---------- saved on this device ---------- */
 const KEY = "recipe-vault";
-const blank = () => ({ v: 1, lang: 0, us: 0, log: {}, fav: {}, notes: {}, plan: [], own: [], done: {}, need: {}, mine: {}, home: Object.fromEntries(BASICS_ON.map(k => [k, 1])), homeOwn: [], fridge: {}, fridgeOwn: [], cook: {}, timers: [], backup: null });
+const blank = () => ({ v: 1, lang: 0, us: 0, log: {}, fav: {}, notes: {}, plan: [], own: [], done: {}, need: {}, gone: {}, swiped: 0, mine: {}, home: Object.fromEntries(BASICS_ON.map(k => [k, 1])), homeOwn: [], fridge: {}, fridgeOwn: [], cook: {}, timers: [], backup: null });
 const isObj = o => o && typeof o === "object" && !Array.isArray(o);
 const keyOf = k => INGREDIENTS[k] ? k : MOVED[k];
 function clean(d) {
@@ -49,6 +50,9 @@ function clean(d) {
     if (x.length) s.log[k] = x;
   }
   if (isObj(d.home)) { s.home = {}; for (const k in d.home) if (keyOf(k) && d.home[k]) s.home[keyOf(k)] = 1; }
+  /* Deleted from the list by hand: ingredient -> the recipes whose share was deleted. */
+  if (isObj(d.gone)) for (const k in d.gone) if (keyOf(k) && Array.isArray(d.gone[k])) s.gone[keyOf(k)] = d.gone[k].filter(x => typeof x === "string");
+  s.swiped = d.swiped ? 1 : 0;
   if (isObj(d.mine)) for (const k in d.mine) if (AISLES[d.mine[k]]) s.mine[k] = d.mine[k];
   for (const f of ["fridge", "need"]) if (isObj(d[f])) for (const k in d[f]) if (keyOf(k) && d[f][k]) s[f][keyOf(k)] = 1;
   for (const f of ["homeOwn", "fridgeOwn"]) if (Array.isArray(d[f])) s[f] = d[f].filter(x => typeof x === "string" && x.trim());
@@ -117,7 +121,7 @@ function surprise() {
 }
 function setPlan(id, n) {
   const before = JSON.stringify(S.plan), p = S.plan.find(x => x.id === id);
-  if (!n) S.plan = S.plan.filter(x => x.id !== id); else if (p) p.n = n; else S.plan.push({ id, n });
+  if (!n) { S.plan = S.plan.filter(x => x.id !== id); for (const k in S.gone) { S.gone[k] = S.gone[k].filter(x => x !== id); if (!S.gone[k].length) delete S.gone[k]; } } else if (p) p.n = n; else S.plan.push({ id, n });
   save(); render(true);
   return before;
 }
@@ -175,7 +179,7 @@ function home() {
   const times = { 30: W.t30, 60: W.t60, 61: W.t61 };
   const cooking = Object.keys(S.cook).map(byId).filter(Boolean);
   return `<h1${F.cat ? "" : ' class="sr"'}>${F.cat ? esc(L(CATS[F.cat])) : t("recipes")}</h1>
-  ${cooking.map(r => `<a class="resume" href="#cook-${r.id}">${icon("pot")}<span><b>${t("resume")}</b>${esc(L(r.name))}</span></a>`).join("")}
+  ${cooking.map(r => `<div class="resume"><a href="#cook-${r.id}">${icon("pot")}<span><b>${t("resume")}</b>${esc(L(r.name))}</span></a><button type="button" class="sq plain" data-do="stopcook" data-id="${r.id}" aria-label="${t("stopcook")}: ${esc(L(r.name))}" title="${t("stopcook")}">${icon("x")}</button></div>`).join("")}
   <div class="find"><input type="search" id="q" value="${esc(F.q)}" placeholder="${t("search")}" aria-label="${t("search")}" autocomplete="off" enterkeyhint="search">
   <button type="button" data-do="surprise">${icon("dice")}${t("surprise")}</button><button type="button" data-do="filters" aria-expanded="${filtersOpen}" aria-controls="more">${t("filters")}${extra ? ` (${extra})` : ""}</button></div>
   <div class="chips small" role="group" aria-label="Status">${seg([["all", t("st_all")], ["no", t("st_no")], ["yes", t("st_yes")], ["fav", t("st_fav")]], F.st, "st")}</div>
@@ -245,7 +249,7 @@ function cook(r) {
   <h2>${t("steps")}</h2><p class="hint">${t("tapstep")} <span id="wake">${t(wake ? "awake" : "asleep")}</span></p>
   <ol class="do">${r.steps.map(step).join("")}</ol>
   ${now < 0 ? `<div class="card fin"><h2>${t("enjoy")}</h2><p>${t("howwas")}</p>${starPick(fin.r, 'data-fin="1"')}<input type="text" id="finn" class="hand" maxlength="200" value="${esc(fin.n)}" placeholder="${t("lnote")}" aria-label="${t("notes")}"><div class="acts"><button type="button" class="hot" data-do="finlog" data-id="${r.id}">${icon("check")}${t("savelog")}</button><button type="button" class="plain" data-do="finno" data-id="${r.id}">${t("nolog")}</button></div></div>` : ""}
-  ${done && now >= 0 ? `<button type="button" class="plain" data-do="restart" data-id="${r.id}">${t("restart")}</button>` : ""}</div>`;
+  ${now >= 0 ? `<div class="acts quit">${done ? `<button type="button" class="plain" data-do="restart" data-id="${r.id}">${t("restart")}</button>` : ""}<button type="button" class="plain" data-do="stopcook" data-id="${r.id}">${t("stopcook")}</button></div>` : ""}</div>`;
 }
 const sayWake = () => { if ($("#wake")) $("#wake").textContent = t(wake ? "awake" : "asleep"); };
 async function stayAwake(on) {
@@ -358,7 +362,7 @@ async function copy(text, msg) { try { await navigator.clipboard.writeText(text)
 /* ---------- groceries ---------- */
 function groceryRows() {
   const rows = [];
-  for (const p of S.plan) { const r = byId(p.id); if (r) for (const x of r.ing) if (x.i) rows.push({ i: x.i, q: Units.scale(x.q, x.u, p.n / r.serves), u: x.u, from: r.id }); }
+  for (const p of S.plan) { const r = byId(p.id); if (r) for (const x of r.ing) if (x.i && !(S.gone[x.i] || []).includes(r.id)) rows.push({ i: x.i, q: Units.scale(x.q, x.u, p.n / r.serves), u: x.u, from: r.id }); }
   for (const o of S.own) if (o.p) rows.push({ ...o.p, from: "own" });
   const out = [...Units.total(rows).values()].map(e => {
     const pc = e.n.pc ? Math.ceil(e.n.pc - 1e-6) : 0, many = pc || (e.vague.size && !e.g && !e.ml && !Object.keys(e.n).length ? 1 : 2);
@@ -374,13 +378,13 @@ function groceries() {
   const who = e => e.from.map(f => f === "own" ? t("self") : L(byId(f).name)).join(", ");
   const list = Object.keys(AISLES).map(a => {
     const x = rows.filter(e => e.a === a).sort((p, q) => p.done - q.done || p.name.localeCompare(q.name));
-    return x.length ? `<section><h2>${esc(L(AISLES[a]))}</h2><ul>${x.map(e => `<li class="${e.done ? "done" : ""}"><label><input type="checkbox" data-key="${esc(e.key)}" data-sig="${esc(e.sig)}"${e.done ? " checked" : ""}><span><b>${esc(e.name)}</b>${plan.length ? `<small>${esc(who(e))}</small>` : ""}</span>${e.qty ? `<em>${esc(e.qty)}</em>` : ""}</label>${e.own ? `<button type="button" class="sq plain" data-do="delown" data-key="${esc(e.key)}" aria-label="${t("remove")}: ${esc(e.name)}">${icon("x")}</button>` : ""}</li>`).join("")}</ul></section>` : "";
+    return x.length ? `<section><h2>${esc(L(AISLES[a]))}</h2><ul>${x.map(e => `<li class="sw${e.done ? " done" : ""}"><label><input type="checkbox" data-key="${esc(e.key)}" data-sig="${esc(e.sig)}"${e.done ? " checked" : ""}><span><b>${esc(e.name)}</b>${plan.length ? `<small>${esc(who(e))}</small>` : ""}</span>${e.qty ? `<em>${esc(e.qty)}</em>` : ""}</label><button type="button" class="del" data-do="drop" data-key="${esc(e.key)}" data-name="${esc(e.name)}" aria-label="${t("del")}: ${esc(e.name)}">${icon("x")}<span>${t("del")}</span></button></li>`).join("")}</ul></section>` : "";
   }).join("");
   return `<h1>${t("groceries")}</h1><div class="gcols"><div>
   <form id="gform"><label for="gi">${t("gadd")}</label><div class="line">${combo("gi", "gph", gText)}<button class="hot">${t("add")}</button></div>
   <label id="gnew" hidden>${t("newin")}<select id="ga"><option value="">${t("auto")}</option>${Object.keys(AISLES).map(a => `<option value="${a}"${a === gAisle ? " selected" : ""}>${esc(L(AISLES[a]))}</option>`).join("")}</select></label></form>
   ${plan.length ? `<div class="pl"><h2>${t("forrec")}</h2><ul class="plan">${plan.map(p => { const r = byId(p.id); return `<li><a href="#r-${r.id}">${esc(L(r.name))}</a><div class="step"><button type="button" class="sq" data-do="pless" data-id="${r.id}" aria-label="${t("less")}: ${esc(L(r.name))}">−</button><b>${p.n}</b><button type="button" class="sq" data-do="pplus" data-id="${r.id}" aria-label="${t("more")}: ${esc(L(r.name))}">+</button><span>${unitName(r, p.n)}</span></div><button type="button" class="sq plain" data-do="cart" data-id="${r.id}" aria-label="${t("remg")}: ${esc(L(r.name))}">${icon("x")}</button></li>`; }).join("")}</ul></div>` : ""}
-  </div><div>${rows.length ? `<div class="gtop"><p class="count">${left ? `${left} ${t("left")}` : t("alldone")}</p><div class="acts"><button type="button" data-do="share">${t("share")}</button><button type="button" class="plain" data-do="clear">${t("clear")}</button></div></div><div class="aisles card">${list}</div>` : `${plan.length ? "" : `<div class="empty"><p>${t("gempty")}</p></div>`}`}
+  </div><div>${rows.length ? `<div class="gtop"><p class="count">${left ? `${left} ${t("left")}` : t("alldone")}</p><div class="acts"><button type="button" data-do="share">${t("share")}</button><button type="button" class="plain" data-do="clear">${t("clear")}</button></div></div>${S.swiped ? "" : `<p class="hint swipe">${t("swipe")}</p>`}<div class="aisles card">${list}</div>` : `${plan.length ? "" : `<div class="empty"><p>${t("gempty")}</p></div>`}`}
   ${skip.length ? `<details class="skip"><summary>${t("skipped")} (${skip.length})</summary><p>${t("skiph")}</p><ul>${skip.map(e => `<li><span>${esc(e.name)}${e.qty ? ` <small>${esc(e.qty)}</small>` : ""}</span><button type="button" data-do="need" data-key="${esc(e.key)}">${t("puton")}</button></li>`).join("")}</ul></details>` : ""}</div></div>`;
 }
 function shareText() {
@@ -430,7 +434,7 @@ function route() {
 }
 
 /* ---------- taps and typing ---------- */
-const own = () => JSON.stringify({ plan: S.plan, own: S.own, done: S.done, need: S.need });
+const own = () => JSON.stringify({ plan: S.plan, own: S.own, done: S.done, need: S.need, gone: S.gone });
 const restore = b => () => Object.assign(S, JSON.parse(b));
 const kept = i => S.cook[i] = S.cook[i] || { n: amount(byId(i)), s: {}, i: {} };
 const tm = b => S.timers.find(x => x.id === b.dataset.id && x.step === +b.dataset.k) || {};
@@ -477,8 +481,20 @@ const DO = {
   need(b) { S.need[b.dataset.key] = 1; save(); render(true); }, st(b) { F.st = b.dataset.v; render(true); },
   filters() { filtersOpen = !filtersOpen; render(true); },
   reset() { F = { q: "", cat: "", st: "all", cuisine: "", time: "", main: "" }; render(); },
-  delown(b) { const k = b.dataset.key, b4 = own(); S.own = S.own.filter(o => o.id !== k && !(o.p && o.p.i === k)); save(); render(true); toast(t("itemgone"), restore(b4)); },
-  clear() { const b4 = own(); S.plan = []; S.own = []; S.done = {}; S.need = {}; N = {}; save(); render(true); toast(t("cleared"), restore(b4)); },
+  drop(b) {
+    const k = b.dataset.key, b4 = own();
+    S.own = S.own.filter(o => o.id !== k && !(o.p && o.p.i === k));
+    if (INGREDIENTS[k]) { if (atHome(k)) delete S.need[k]; else { const ids = S.plan.map(p => p.id).filter(id => byId(id) && byId(id).ing.some(x => x.i === k)); if (ids.length) S.gone[k] = ids; } }
+    delete S.done[k]; if (matchMedia("(hover:none)").matches) S.swiped = 1;
+    save(); render(true); toast(`${b.dataset.name}: ${t("gone")}`, restore(b4));
+  },
+  stopcook(b) {
+    const i = b.dataset.id, b4 = JSON.stringify([S.cook[i], S.timers]);
+    delete S.cook[i]; S.timers = S.timers.filter(x => x.id !== i); fin = { r: 0, n: "" }; save();
+    if (document.body.dataset.view === "cook") location.hash = "r-" + i; else render(true);
+    setTimeout(() => toast(t("stopped"), () => { [S.cook[i], S.timers] = JSON.parse(b4); }), 60);
+  },
+  clear() { const b4 = own(); S.plan = []; S.own = []; S.done = {}; S.need = {}; S.gone = {}; N = {}; save(); render(true); toast(t("cleared"), restore(b4)); },
   async share() {
     const text = shareText();
     if (navigator.share && matchMedia("(pointer:coarse)").matches) { try { return await navigator.share({ text }); } catch (e) { if (e.name === "AbortError") return; } }
@@ -532,6 +548,8 @@ document.addEventListener("keydown", e => {
   const now = o.findIndex(x => x.getAttribute("aria-selected") === "true"), k = (now + (e.key === "ArrowDown" ? 1 : now < 0 ? 0 : -1) + o.length) % o.length;
   o.forEach((x, j) => x.setAttribute("aria-selected", j === k)); inp.setAttribute("aria-activedescendant", o[k].id); o[k].scrollIntoView({ block: "nearest" });
 });
+/* Opening one Delete button closes the others. */
+document.addEventListener("scroll", e => { const li = e.target; if (li.classList && li.classList.contains("sw") && li.scrollLeft > 30) $$(".sw").forEach(x => { if (x !== li && x.scrollLeft) x.scrollTo({ left: 0, behavior: "smooth" }); }); }, true);
 /* Keeps the keyboard open while tapping a suggestion. */
 document.addEventListener("mousedown", e => { if (e.target.closest("[role=option]")) e.preventDefault(); });
 document.addEventListener("focusin", e => { if (e.target.getAttribute("role") === "combobox" && e.target.value.trim()) offer(e.target); });
