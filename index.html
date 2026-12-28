@@ -5,31 +5,20 @@
 <title>Recipe Vault</title>
 <meta name="description" content="JD's cookbook: recipes, a cooking mode with timers, a portion calculator and a grocery list. Works offline.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#e9c9bf" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#2a1f22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#efe5cd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#d3c6a9" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Recipe Vault">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/cupboard-192.png">
+<link rel="apple-touch-icon" href="icons/cupboard-180.png">
+<link rel="preload" href="fonts/eb-garamond.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div class="book">
-  <nav id="tabs"></nav>
-  <div class="page">
-    <header class="top">
-      <a class="brand" href="#recipes">Recipe Vault</a>
-      <nav id="nav"></nav>
-      <div class="switches">
-        <div class="seg" role="group" id="langs" aria-label="Language / Taal"><button type="button" data-lang="0" lang="en" aria-label="English">EN</button><button type="button" data-lang="1" lang="nl" aria-label="Nederlands">NL</button></div>
-        <div class="seg" role="group" id="units"><button type="button" data-us="0">EU</button><button type="button" data-us="1">US</button></div>
-      </div>
-    </header>
-    <main id="view" tabindex="-1"></main>
-  </div>
-</div>
+<div id="app"></div>
+<nav id="bar" aria-label="Recipe Vault"></nav>
 <div id="dock" role="region"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="alarm" class="sr" role="alert"></div>

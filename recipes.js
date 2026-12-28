@@ -9,7 +9,7 @@
      units: g ml tsp tbsp cup pc can clove slice handful mug sprig | not scaled: splash pinch few | none: to taste
      a step can have a third part, { min: 20, extra: 5 }: a timer of 20 min that then offers 5 more
      step text: {C180} is an oven temperature, {cm0.5} is a length. Both follow the EU/US button.
-     kitchen: ["Mom", "Mama"] shows "From the kitchen of Mom" | art: a drawing in art/, otherwise the category drawing is used
+     kitchen: ["Mom", "Mama"] shows "From the kitchen of Mom" | tip: a short handwritten tip under the steps
    BASICS: what a kitchen usually has, for the "Always at home" list. on: ticked from the start
    After any change run: python3 tools/release.py */
 
@@ -80,7 +80,7 @@ const BASICS_ON = ["salt", "pepper", "seaSalt", "oregano", "oliveOil", "sunflowe
 
 const RECIPES = [
   {
-    id: "burrata-dip", art: "burrata", cat: "starters", cuisine: "italian", main: "cheese",
+    id: "burrata-dip", tip: ["Messier = prettier!", "Hoe slordiger, hoe mooier!"], cat: "starters", cuisine: "italian", main: "cheese",
     name: ["Burrata dip", "Burratadip"],
     serves: 4, act: 15, src: ["Recipe book", "Receptenboek"],
     ing: [
@@ -102,7 +102,7 @@ const RECIPES = [
     serve: ["Crusty bread, focaccia or naan", "Knapperig brood, focaccia of naan"]
   },
   {
-    id: "artichoke-dip", art: "artichoke", cat: "starters", cuisine: "american", main: "veggie",
+    id: "artichoke-dip", tip: ["Serve it while it's warm!", "Lekker warm opdienen!"], cat: "starters", cuisine: "american", main: "veggie",
     name: ["Artichoke dip", "Artisjokdip"],
     serves: 4, servesTo: 6, act: 40, src: ["Recipe book", "Receptenboek"],
     ing: [
@@ -124,7 +124,7 @@ const RECIPES = [
     serve: ["Bread, crackers or veggie sticks, while it's warm", "Brood, crackers of groentesticks, lekker warm"]
   },
   {
-    id: "zucchini-broccolini-salad", art: "salad", cat: "salads", cuisine: "italian", main: "veggie",
+    id: "zucchini-broccolini-salad", tip: ["Extra splash of oil for grilling", "Extra scheutje olie om te grillen"], cat: "salads", cuisine: "italian", main: "veggie",
     name: ["Grilled zucchini and broccolini salad", "Salade van gegrilde courgette en broccolini"],
     serves: 4, act: 45, src: ["Recipe book", "Receptenboek"],
     ing: [
@@ -151,7 +151,7 @@ const RECIPES = [
     ]
   },
   {
-    id: "peach-stracciatella-toast", art: "toast", cat: "breakfast", cuisine: "italian", main: "fruit",
+    id: "peach-stracciatella-toast", tip: ["Peaches: ripe but firm", "Perziken: rijp maar stevig"], cat: "breakfast", cuisine: "italian", main: "fruit",
     name: ["Peach and stracciatella toast", "Toast met perzik en stracciatella"],
     serves: 4, act: 20, src: ["Recipe book", "Receptenboek"],
     ing: [
@@ -172,7 +172,7 @@ const RECIPES = [
     ]
   },
   {
-    id: "petit-beurre-cake", art: "cake", cat: "desserts", cuisine: "belgian", main: "biscuits",
+    id: "petit-beurre-cake", tip: ["Dab of cream under the first layer, then it won't slide", "Beetje crème onder de eerste laag, dan schuift hij niet"], cat: "desserts", cuisine: "belgian", main: "biscuits",
     name: ["Petit-beurre cake", "Petit-beurretaart"],
     serves: 10, act: 40, actFrom: 30, wait: 30, src: ["Recipe book", "Receptenboek"],
     ing: [
@@ -195,7 +195,7 @@ const RECIPES = [
     ]
   },
   {
-    id: "brownie-cookies", art: "cookies", cat: "desserts", cuisine: "american", main: "chocolate",
+    id: "brownie-cookies", tip: ["Mix only briefly!", "Maar kort mengen!"], cat: "desserts", cuisine: "american", main: "chocolate",
     name: ["Brownie cookies", "Browniekoekjes"],
     serves: 12, servesTo: 15, per: "cookies", act: 45, wait: 60, src: ["Recipe book", "Receptenboek"],
     ing: [
