@@ -24,7 +24,7 @@ const W = {
   made: ["Made it today", "Vandaag gemaakt"], madeS: ["Made it", "Gemaakt"], logged: ["Saved: made today", "Bewaard: vandaag gemaakt"], already: ["Today is already in your log", "Vandaag staat al in je log"], undo: ["Undo", "Ongedaan maken"],
   notyet: ["Not tried yet", "Nog niet geprobeerd"], history: ["When you made it", "Wanneer je het maakte"], hhint: ["Give it stars, add a note, or tap a date to change it.", "Geef sterren, schrijf een notitie of tik op een datum om hem te wijzigen."], hnone: ["Nothing here yet. Tap \"Made it today\" the first time you cook this.", "Nog niets. Tik op \"Vandaag gemaakt\" als je dit voor het eerst maakt."],
   fav: ["Favorite", "Favoriet"], back: ["All recipes", "Alle recepten"], ing: ["Ingredients", "Ingrediënten"], steps: ["Steps", "Bereiding"], servew: ["Serve with", "Serveer met"], notes: ["Your notes", "Jouw notities"], nph: ["Less sugar next time?", "Volgende keer minder suiker?"], source: ["From", "Uit"],
-  how: ["How much are you making?", "Hoeveel maak je?"], batch: ["batch", "keer het recept"], batches: ["batches", "keer het recept"], nosteps: ["Not written down yet.", "Nog niet opgeschreven."], tocheck: ["Still to check", "Nog na te vragen"], people: ["people", "personen"], person: ["person", "persoon"], cookies: ["cookies", "koekjes"], less: ["Less", "Minder"], more: ["More", "Meer"],
+  how: ["How much are you making?", "Hoeveel maak je?"], pieces: ["pieces", "stuks"], rolls: ["rolls", "broodjes"], pancakes: ["pancakes", "pannenkoeken"], waffles: ["waffles", "wafels"], batch: ["batch", "keer het recept"], batches: ["batches", "keer het recept"], nosteps: ["Not written down yet.", "Nog niet opgeschreven."], tocheck: ["Still to check", "Nog na te vragen"], people: ["people", "personen"], person: ["person", "persoon"], cookies: ["cookies", "koekjes"], less: ["Less", "Minder"], more: ["More", "Meer"],
   scaled: ["Only the amounts change. Check the oven time and pan size yourself.", "Enkel de hoeveelheden veranderen. Kijk zelf de oventijd en de grootte van je vorm na."],
   usnote: ["Cup amounts are close estimates. For baking, use the grams.", "Cups zijn een goede schatting. Gebruik voor gebak de grammen."],
   addg: ["Add to groceries", "Op boodschappenlijst"], updg: ["Update groceries", "Boodschappen aanpassen"], ing_on: ["On your grocery list", "Op je boodschappenlijst"], remg: ["Remove from groceries", "Van boodschappenlijst halen"], added: ["Added to groceries", "Op je boodschappenlijst gezet"], removed: ["Removed from groceries", "Van je boodschappenlijst gehaald"],
@@ -37,7 +37,7 @@ const W = {
 
 /* ---------- saved on this device ---------- */
 const KEY = "recipe-vault";
-const blank = () => ({ v: 1, lang: 0, us: 0, log: {}, fav: {}, notes: {}, plan: [], own: [], done: {}, need: {}, gone: {}, swiped: 0, mine: {}, home: Object.fromEntries(BASICS_ON.map(k => [k, 1])), homeOwn: [], fridge: {}, fridgeOwn: [], cook: {}, timers: [], backup: null });
+const blank = () => ({ v: 2, lang: 0, us: 0, log: {}, fav: {}, notes: {}, plan: [], own: [], done: {}, need: {}, gone: {}, swiped: 0, mine: {}, home: Object.fromEntries(BASICS_ON.map(k => [k, 1])), homeOwn: [], fridge: {}, fridgeOwn: [], cook: {}, timers: [], backup: null });
 const isObj = o => o && typeof o === "object" && !Array.isArray(o);
 const keyOf = k => INGREDIENTS[k] ? k : MOVED[k];
 function clean(d) {
@@ -56,11 +56,13 @@ function clean(d) {
   if (isObj(d.mine)) for (const k in d.mine) if (AISLES[d.mine[k]]) s.mine[k] = d.mine[k];
   for (const f of ["fridge", "need"]) if (isObj(d[f])) for (const k in d[f]) if (keyOf(k) && d[f][k]) s[f][keyOf(k)] = 1;
   for (const f of ["homeOwn", "fridgeOwn"]) if (Array.isArray(d[f])) s[f] = d[f].filter(x => typeof x === "string" && x.trim());
-  if (isObj(d.cook)) for (const k in d.cook) { const c = d.cook[k]; if (isObj(c) && c.n > 0) s.cook[k] = { n: +c.n, s: isObj(c.s) ? c.s : {}, i: isObj(c.i) ? c.i : {} }; }
+  /* Mom's recipes were first counted per batch (v 1), now per person or piece. */
+  const count = (id, n) => { const r = d.v > 1 ? 0 : RECIPES.find(r => r.id === id && r.kitchen); return +n * (r ? r.serves : 1); };
+  if (isObj(d.cook)) for (const k in d.cook) { const c = d.cook[k]; if (isObj(c) && c.n > 0) s.cook[k] = { n: count(k, c.n), s: isObj(c.s) ? c.s : {}, i: isObj(c.i) ? c.i : {} }; }
   if (Array.isArray(d.timers)) s.timers = d.timers.filter(x => isObj(x) && typeof x.id === "string" && x.min > 0 && Number.isInteger(x.step) && (x.end > 0 || x.left > 0));
   if (isObj(d.fav)) for (const k in d.fav) if (d.fav[k]) s.fav[k] = 1;
   for (const f of ["notes", "done"]) if (isObj(d[f])) for (const k in d[f]) if (typeof d[f][k] === "string") s[f][k] = d[f][k];
-  if (Array.isArray(d.plan)) s.plan = d.plan.filter(p => isObj(p) && typeof p.id === "string" && p.n > 0).map(p => ({ id: p.id, n: +p.n }));
+  if (Array.isArray(d.plan)) s.plan = d.plan.filter(p => isObj(p) && typeof p.id === "string" && p.n > 0).map(p => ({ id: p.id, n: count(p.id, p.n) }));
   if (Array.isArray(d.own)) s.own = d.own.filter(o => isObj(o) && typeof o.text === "string").map((o, k) => ({ id: "m" + Date.now() + k, text: o.text, a: AISLES[o.a] ? o.a : "household", p: isObj(o.p) && keyOf(o.p.i) ? { i: keyOf(o.p.i), q: o.p.q, u: o.p.u } : Units.parse(o.text, s.lang) }));
   if (typeof d.backup === "string") s.backup = d.backup;
   return s;

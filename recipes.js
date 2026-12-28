@@ -9,7 +9,7 @@
      units: g ml tsp tbsp cup pc can clove slice handful mug sprig shot pack | not scaled: splash pinch few | none: to taste
      a step can have a third part, { min: 20, extra: 5 }: a timer of 20 min that then offers 5 more
      step text: {C180} is an oven temperature, {cm0.5} is a length. Both follow the EU/US button.
-     serves with per: "batch" when the note gives no number of people | act can be left out when no time is known
+     serves with per: "pieces", "rolls"... counts those instead of people | per: "batch" when the note gives no number of people | act can be left out when no time is known
      ask: [[en, nl], ...] what is missing or unclear in the original, shown as "Still to check"
      tap: 1 on an ingredient: never on the grocery list (water)
      kitchen: ["Mom", "Mama"] shows "From the kitchen of Mom" | tip: a short handwritten tip under the steps
@@ -89,13 +89,17 @@ const INGREDIENTS = {
   buttermilk: { n: ["buttermilk", "karnemelk"], a: "dairy", cup: 245 },
   margarine: { n: ["margarine", "margarine"], a: "dairy", cup: 227, by: "cup" },
   banana: { n: ["banana|bananas", "banaan|bananen"], a: "produce" },
-  peanuts: { n: ["peanuts", "pindanoten"], a: "pantry" },
+  walnuts: { n: ["walnuts", "walnoten"], a: "pantry", cup: 113, by: "cup" },
   riceFlour: { n: ["rice flour", "rijstbloem"], alt: ["tepung beras"], a: "pantry", cup: 142, by: "cup" },
   coconutMilk: { n: ["coconut milk", "kokosmelk"], alt: ["gata"], a: "pantry", cup: 240 },
   cassava: { n: ["cassava", "cassave"], a: "produce" },
   coffeeMilk: { n: ["coffee milk", "koffiemelk"], a: "dairy", cup: 252 },
   condensedMilk: { n: ["condensed milk", "gecondenseerde melk"], a: "pantry", cup: 306 },
   carrot: { n: ["carrot|carrots", "wortel|wortels"], a: "produce" },
+  breadcrumbs: { n: ["breadcrumbs", "paneermeel"], a: "pantry" },
+  porkMince: { n: ["ground pork", "varkensgehakt"], a: "meat" },
+  vealMince: { n: ["ground veal", "kalfsgehakt"], a: "meat" },
+  lumpiaWrap: { n: ["lumpia wrappers", "loempiavellen"], a: "frozen" },
   msg: { n: ["MSG", "ve-tsin"], alt: ["vetsin", "vitsin"], a: "spices" }
 };
 
@@ -107,6 +111,9 @@ const BASICS = [
   { g: ["Fridge", "Koelkast"], i: ["butter", "egg", "milk"] }
 ];
 const BASICS_ON = ["salt", "pepper", "seaSalt", "oregano", "oliveOil", "sunflowerOil", "vinegar", "mustard", "flour", "sugar", "rice", "pasta", "stock"];
+
+/* Mom's handwritten notes. Where they had gaps, JD asked to use traditional recipes. */
+const SRC = ["Mom's cookbook, with the gaps filled in from traditional recipes", "Mama's kookboek, aangevuld met traditionele recepten"];
 
 const RECIPES = [
   {
@@ -249,108 +256,97 @@ const RECIPES = [
   {
     id: "tiramisu", art: ["sails", "s3"], cat: "desserts", cuisine: "italian", main: "cheese",
     name: ["Tiramisu", "Tiramisu"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 4, act: 30, wait: 480, src: SRC,
     ing: [
-      { i: "ladyfingers" },
-      { i: "egg", q: 2, u: "pc", x: ["plus egg white, beaten to snow", "plus eiwit, tot sneeuw geklopt"] },
-      { i: "sugar", q: [2, 3], u: "tbsp", x: ["about", "ongeveer"] },
+      { i: "ladyfingers", q: 100, u: "g", x: ["about 14, enough for a dish of 20 x 15 cm", "ongeveer 14, genoeg voor een schaal van 20 x 15 cm"] },
+      { i: "egg", q: 2, u: "pc", x: ["very fresh, split", "heel vers, gesplitst"] },
+      { i: "sugar", q: [2, 3], u: "tbsp" },
       { i: "mascarpone", q: 200, u: "g" },
+      { i: "coffee", q: 100, u: "ml", x: ["cooled", "afgekoeld"] },
       { i: "cognac", q: 1, u: "shot" },
-      { i: "cocoa" },
-      { i: "chocolate" }
+      { i: "cocoa", x: ["for dusting", "om te bestuiven"] },
+      { i: "chocolate", q: 20, u: "g", x: ["finely chopped", "fijngehakt"] }
     ],
-    steps: [],
-    ask: [
-      ["The steps: Mom's note only has the ingredients.", "De bereiding: op mama's briefje staan enkel de ingrediënten."],
-      ["Eggs: 2 whole eggs plus an extra egg white, or are the whites of those 2 eggs beaten?", "Eieren: 2 hele eieren plus een extra eiwit, of wordt het eiwit van die 2 eieren geklopt?"],
-      ["Sugar: 2 to 3 tablespoons? The unit is hard to read.", "Suiker: 2 tot 3 eetlepels? De eenheid is moeilijk leesbaar."],
-      ["How many ladyfingers, and how much cocoa and chocolate?", "Hoeveel lange vingers, en hoeveel cacao en chocolade?"],
-      ["Are the ladyfingers dipped in coffee? The note doesn't mention any.", "Worden de lange vingers in koffie gedipt? Het briefje vermeldt er geen."],
-      ["For how many people is it?", "Voor hoeveel personen is het?"]
+    steps: [
+      ["Beat the egg yolks with the sugar until pale and thick. Stir in the mascarpone until smooth.", "Klop de eierdooiers met de suiker bleek en dik. Roer er de mascarpone door tot alles glad is."],
+      ["Beat the egg whites to stiff snow and fold them in carefully.", "Klop de eiwitten tot stevige sneeuw en spatel ze er voorzichtig door."],
+      ["Mix the coffee and cognac. Dip the ladyfingers in it for a few seconds per side, so they are moist but don't fall apart.", "Meng de koffie en cognac. Dip de lange vingers er enkele seconden per kant in, zodat ze vochtig zijn maar niet uit elkaar vallen."],
+      ["Lay half of the ladyfingers in the dish. Spread with half of the cream and sprinkle with half of the chocolate. Repeat. In a bigger dish, use as many ladyfingers as you need to cover the bottom twice.", "Leg de helft van de lange vingers in de schaal. Bestrijk met de helft van de crème en bestrooi met de helft van de chocolade. Herhaal. Gebruik in een grotere schaal zoveel lange vingers als nodig om de bodem twee keer te bedekken."],
+      ["Cover and chill for at least 8 hours, ideally overnight. Dust with cocoa just before serving.", "Dek af en laat minstens 8 uur opstijven in de koelkast, liefst een nacht. Bestuif vlak voor het serveren met cacao."]
     ]
   },
   {
     id: "chocolate-mousse", art: ["amalfi", "s3"], cat: "desserts", cuisine: "other", main: "chocolate",
     name: ["Chocolate mousse", "Chocolademousse"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 6, act: 25, wait: 360, src: SRC,
     ing: [
       { i: "darkChocolate", q: 200, u: "g" },
       { i: "butter", q: 50, u: "g" },
-      { i: "egg", q: 4, u: "pc" },
-      { i: "sugar", q: 180, u: "g" },
-      { i: "water", x: ["2 spoons", "2 lepels"] }
+      { i: "water", q: 2, u: "tbsp" },
+      { i: "egg", q: 4, u: "pc", x: ["very fresh, split", "heel vers, gesplitst"] },
+      { i: "sugar", q: 100, u: "g" }
     ],
     steps: [
-      ["Break the chocolate into small pieces. Put it in a saucepan with the butter and 2 spoons of water. Melt over low heat, stirring with a wooden spoon.", "Breek de chocolade in kleine stukjes. Doe ze in een kookpan met de boter en 2 lepels water. Laat smelten op een laag vuur en roer met een houten lepel."],
+      ["Break the chocolate into small pieces. Put it in a saucepan with the butter and 2 tablespoons of water. Melt over low heat, stirring with a wooden spoon.", "Breek de chocolade in kleine stukjes. Doe ze in een kookpan met de boter en 2 eetlepels water. Laat smelten op een laag vuur en roer met een houten lepel."],
       ["Take it off the heat once it has melted. Stir in the egg yolks with a fork or the wooden spoon.", "Haal van het vuur als alles gesmolten is. Roer de eierdooiers erdoor met een vork of de houten lepel."],
       ["Add the sugar right away and mix very well, off the heat, until the sugar melts.", "Voeg meteen de suiker toe en meng heel goed, van het vuur, tot de suiker smelt."],
-      ["Beat the egg whites to snow. Fold half of it into the chocolate very carefully, then the other half in the same way.", "Klop de eiwitten tot sneeuw. Spatel de helft heel voorzichtig door de chocolade en daarna de andere helft op dezelfde manier."]
-    ],
-    ask: [
-      ["2 spoons of water: tablespoons or teaspoons?", "2 lepels water: eetlepels of koffielepels?"],
-      ["How long does it go in the fridge?", "Hoelang moet ze in de koelkast?"],
-      ["For how many people is it?", "Voor hoeveel personen is het?"]
+      ["Beat the egg whites to snow. Fold half of it into the chocolate very carefully, then the other half in the same way.", "Klop de eiwitten tot sneeuw. Spatel de helft heel voorzichtig door de chocolade en daarna de andere helft op dezelfde manier."],
+      ["Chill in the fridge, ideally overnight, but at least 6 hours.", "Laat opstijven in de koelkast, liefst een nacht, maar minstens 6 uur."]
     ]
   },
   {
     id: "torta-cake", art: ["sea", "s3"], cat: "desserts", cuisine: "filipino", main: "egg",
     name: ["Torta cake", "Tortacake"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 12, per: "pieces", act: 50, src: SRC,
     ing: [
-      { i: "egg", x: ["only the yolks, 6 or 8", "enkel de dooiers, 6 of 8"] },
-      { i: "sugar", q: 1.5, u: "cup" },
+      { i: "egg", q: 6, u: "pc", x: ["only the yolks", "enkel de dooiers"] },
+      { i: "sugar", q: 1.5, u: "cup", x: ["white", "wit"] },
+      { i: "oil", q: 120, u: "ml" },
       { i: "milk", q: 240, u: "ml" },
       { i: "selfRising", q: 2, u: "cup" },
       { i: "vanilla", q: 1, u: "tsp" },
-      { i: "oil", q: 120, u: "ml" },
-      { g: ["On top", "Bovenop"] },
-      { i: "butter", x: ["or cheese", "of kaas"] },
+      { g: ["On top, optional and to taste", "Bovenop, optioneel en naar smaak"] },
+      { i: "butter" },
       { i: "gratedCheese" },
       { i: "sugar" }
     ],
     steps: [
+      ["Preheat the oven to {C175}. Grease 12 small cake molds or a large muffin tin.", "Verwarm de oven voor op {C175}. Vet 12 kleine cakevormpjes of een grote muffinvorm in."],
       ["Beat the egg yolks and sugar until the mixture is lemon colored.", "Klop de eierdooiers en suiker tot het mengsel citroengeel is."],
       ["Add the oil, then the milk, and keep beating.", "Voeg de olie toe en dan de melk, en blijf kloppen."],
-      ["Add the flour and vanilla.", "Voeg de bloem en vanille toe."],
-      ["Bake at {C175} until brown.", "Bak op {C175} tot de cake bruin is."],
-      ["When it's done, put butter or grated cheese and sugar on top.", "Doe er na het bakken boter of gemalen kaas en suiker op."]
-    ],
-    ask: [
-      ["6 or 8 egg yolks? The number was written over.", "6 of 8 eierdooiers? Het cijfer is overschreven."],
-      ["How long does it bake, and in what size of pan?", "Hoelang moet hij bakken, en in welke vorm?"],
-      ["How much butter or cheese and sugar goes on top?", "Hoeveel boter of kaas en suiker komt erop?"],
-      ["For how many people is it?", "Voor hoeveel personen is het?"]
+      ["Add the flour and vanilla. Fill the molds about three quarters full.", "Voeg de bloem en vanille toe. Vul de vormpjes voor ongeveer driekwart."],
+      ["Bake for 25 to 30 min, until golden brown. Bigger molds need 5 to 8 min more.", "Bak 25 tot 30 min, tot ze goudbruin zijn. Grotere vormen hebben 5 tot 8 min langer nodig.", { min: 25, extra: 5 }],
+      ["Let them cool a little. If you like, brush with butter and sprinkle with sugar or grated cheese.", "Laat een beetje afkoelen. Bestrijk als je wil met boter en bestrooi met suiker of gemalen kaas."]
     ]
   },
   {
     id: "pan-de-sal", art: ["beach", "olivebranch"], cat: "breakfast", cuisine: "filipino", main: "other",
     name: ["Pan de sal", "Pan de sal"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 30, per: "rolls", act: 70, wait: 150, src: SRC,
     ing: [
-      { i: "flour", q: 5.5, u: "cup" },
-      { i: "yeast", q: 2, u: "pack" },
-      { i: "sugar", q: 0.75, u: "cup" },
       { i: "evapMilk", q: 400, u: "ml", x: ["warm", "warm"] },
-      { i: "egg", q: 4, u: "pc" },
-      { i: "shortening", q: 0.5, u: "cup" },
-      { i: "salt", q: 1, u: "tsp" }
+      { i: "yeast", q: 2, u: "pack", x: ["dry, 7 g each", "droog, 7 g per zakje"] },
+      { i: "sugar", q: 0.75, u: "cup" },
+      { i: "egg", q: 4, u: "pc", x: ["beaten", "losgeklopt"] },
+      { i: "shortening", q: 0.5, u: "cup", x: ["soft", "zacht"] },
+      { i: "salt", q: 1, u: "tsp" },
+      { i: "flour", q: 5.5, u: "cup", x: ["plus extra for kneading", "plus extra om te kneden"] },
+      { i: "breadcrumbs", x: ["optional, for rolling", "optioneel, om in te rollen"] }
     ],
     steps: [
-      ["Let the yeast, sugar and milk rise.", "Laat de gist, suiker en melk rijzen."],
-      ["Mix with the flour.", "Meng met de bloem."],
-      ["Bake, going up gradually from {C120} to {C165}.", "Bak en verhoog de oven geleidelijk van {C120} naar {C165}."]
-    ],
-    ask: [
-      ["When do the eggs, shortening and salt go in?", "Wanneer gaan de eieren, het bakvet en het zout erbij?"],
-      ["How long does it rise, and does the dough rise a second time?", "Hoelang moet het rijzen, en rijst het deeg een tweede keer?"],
-      ["How long does it bake, and how many rolls does it make?", "Hoelang moet het bakken, en hoeveel broodjes zijn het?"],
-      ["What size are the yeast packets, and is it dry or fresh yeast?", "Hoe groot zijn de zakjes gist, en is het droge of verse gist?"]
+      ["Stir the yeast and sugar into the warm milk. Leave for about 10 min, until it foams.", "Roer de gist en suiker door de warme melk. Laat ongeveer 10 min staan, tot het schuimt.", { min: 10, extra: 5 }],
+      ["Add the eggs, shortening, salt and about half of the flour and mix. Add the rest of the flour bit by bit.", "Voeg de eieren, het bakvet, het zout en ongeveer de helft van de bloem toe en meng. Voeg beetje bij beetje de rest van de bloem toe."],
+      ["Knead for about 10 min, until smooth and elastic.", "Kneed ongeveer 10 min, tot het deeg glad en elastisch is.", { min: 10, extra: 2 }],
+      ["Put in a lightly oiled bowl, cover and let it rise for 1 to 1½ hours, until doubled.", "Leg in een licht geoliede kom, dek af en laat 1 tot 1½ uur rijzen, tot het deeg verdubbeld is.", { min: 60, extra: 15 }],
+      ["Divide into about 30 pieces and shape into balls. Roll them in breadcrumbs if you like. Lay them on a baking sheet with space between them.", "Verdeel in ongeveer 30 stukken en rol er balletjes van. Rol ze als je wil door paneermeel. Leg ze met ruimte ertussen op een bakplaat."],
+      ["Cover and let them rise again for 1 to 1½ hours, until doubled.", "Dek af en laat nog eens 1 tot 1½ uur rijzen, tot ze verdubbeld zijn.", { min: 60, extra: 15 }],
+      ["Start the oven at {C120} and go up gradually to {C165}. Bake for about 25 min in total, until golden brown.", "Begin met de oven op {C120} en verhoog geleidelijk naar {C165}. Bak in totaal ongeveer 25 min, tot ze goudbruin zijn.", { min: 25, extra: 5 }]
     ]
   },
   {
     id: "french-apple-cake", art: ["tower", "s1"], cat: "desserts", cuisine: "french", main: "fruit",
     name: ["French apple cake", "Franse appelcake"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 8, act: 70, src: SRC,
     ing: [
       { i: "selfRising", q: 200, u: "g" },
       { i: "sugar", q: 200, u: "g", x: ["white, plus extra for on top", "wit, plus extra voor erop"] },
@@ -359,180 +355,164 @@ const RECIPES = [
       { i: "apple", q: 2, u: "pc", x: ["big, Reinette", "grote, Reinette"] }
     ],
     steps: [
-      ["Butter the sides and bottom of a cake pan and dust them with a little self-rising flour.", "Vet de zijkanten en bodem van een cakevorm in met boter en bestuif met een beetje zelfrijzende bloem."],
+      ["Preheat the oven to {C180}. Butter the sides and bottom of a cake pan and dust them with a little self-rising flour.", "Verwarm de oven voor op {C180}. Vet de zijkanten en bodem van een cakevorm in met boter en bestuif met een beetje zelfrijzende bloem."],
       ["Put the flour, sugar, melted butter and beaten eggs together and mix well with a mixer. Pour into the pan.", "Doe de bloem, suiker, gesmolten boter en losgeklopte eieren bij elkaar en meng goed met de mixer. Giet in de vorm."],
-      ["Cut the apples into small pieces and spread them all over the batter. Sprinkle with extra sugar.", "Snijd de appels in kleine stukjes en verdeel ze over het deeg. Bestrooi met extra suiker."],
+      ["Cut the apples into small pieces and spread them all over the batter. Sprinkle with extra sugar.", "Snijd de appels in kleine stukjes en verdeel ze over het beslag. Bestrooi met extra suiker."],
       ["Bake for around 50 min at {C180}.", "Bak ongeveer 50 min op {C180}.", { min: 50, extra: 5 }]
-    ],
-    ask: [
-      ["What does \"no. 3 oven\" at the bottom of the page mean: the oven setting or the rack?", "Wat betekent \"no. 3 oven\" onderaan de pagina: de ovenstand of de richel?"],
-      ["For how many people is it?", "Voor hoeveel personen is het?"]
     ]
   },
   {
     id: "classic-pancakes", art: ["beach", "s2"], cat: "breakfast", cuisine: "other", main: "other",
     name: ["Classic pancakes", "Klassieke pannenkoeken"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 25, per: "pancakes", act: 60, src: SRC,
     ing: [
       { i: "selfRising", q: 500, u: "g" },
+      { i: "vanillaSugar", q: 2, u: "pack" },
       { i: "milk", q: 500, u: "ml" },
-      { i: "water", q: 500, u: "ml" },
-      { i: "butter", q: 150, u: "g", x: ["melted", "gesmolten"] },
       { i: "egg", q: 2, u: "pc", x: ["split", "gesplitst"] },
-      { i: "vanillaSugar", q: 2, u: "pack" }
+      { i: "water", q: 500, u: "ml" },
+      { i: "butter", q: 150, u: "g", x: ["melted, plus a little for the pan", "gesmolten, plus een beetje voor de pan"] }
     ],
     steps: [
-      ["Put the flour and vanilla sugar in a pot. Add the milk and stir.", "Doe de bloem en vanillesuiker in een pot. Voeg de melk toe en roer."],
+      ["Put the flour and vanilla sugar in a big bowl. Add the milk and stir.", "Doe de bloem en vanillesuiker in een grote kom. Voeg de melk toe en roer."],
       ["Add the egg yolks and the water and keep stirring.", "Voeg de eierdooiers en het water toe en blijf roeren."],
-      ["Add the egg whites last, beaten to snow.", "Voeg als laatste de eiwitten toe, tot sneeuw geklopt."]
-    ],
-    ask: [
-      ["When does the melted butter go in? It's in the ingredients but not in the steps.", "Wanneer gaat de gesmolten boter erbij? Ze staat bij de ingrediënten maar niet in de bereiding."],
-      ["Does the batter need to rest?", "Moet het beslag rusten?"],
-      ["How many pancakes does it make?", "Hoeveel pannenkoeken zijn het?"]
+      ["Stir in the melted butter.", "Roer de gesmolten boter erdoor."],
+      ["Beat the egg whites to snow and fold them in last.", "Klop de eiwitten tot sneeuw en spatel ze er als laatste door."],
+      ["Heat a pan with a little butter. Bake the pancakes one by one, until golden on both sides.", "Verhit een pan met een beetje boter. Bak de pannenkoeken een voor een, tot ze aan beide kanten goudbruin zijn."]
     ]
   },
   {
     id: "brussels-waffles", art: ["sea", "s1"], cat: "breakfast", cuisine: "belgian", main: "other",
     name: ["Classic Brussels waffles", "Klassieke Brusselse wafels"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 12, per: "waffles", act: 75, src: SRC,
     ing: [
       { i: "selfRising", q: 500, u: "g" },
+      { i: "vanillaSugar", q: 1, u: "pack" },
       { i: "water", q: 750, u: "ml" },
       { i: "egg", q: [3, 4], u: "pc", x: ["split: 3 big or 4 small ones", "gesplitst: 3 grote of 4 kleine"] },
-      { i: "butter", q: 150, u: "g", x: ["melted", "gesmolten"] },
-      { i: "vanillaSugar", q: 1, u: "pack" }
+      { i: "butter", q: 150, u: "g", x: ["melted", "gesmolten"] }
     ],
     steps: [
-      ["Mix the flour and vanilla sugar in a pot with half of the water, stirring.", "Meng de bloem en vanillesuiker in een pot met de helft van het water en roer."],
+      ["Mix the flour and vanilla sugar in a big bowl with half of the water, stirring.", "Meng de bloem en vanillesuiker in een grote kom met de helft van het water en roer."],
       ["Add the egg yolks and the rest of the water, and keep stirring.", "Voeg de eierdooiers en de rest van het water toe en blijf roeren."],
-      ["Add the melted butter and the egg whites, beaten to snow.", "Voeg de gesmolten boter en de eiwitten toe, tot sneeuw geklopt."]
-    ],
-    ask: [
-      ["How long do they bake in the waffle iron, and how hot?", "Hoelang bakken ze in het wafelijzer, en hoe heet?"],
-      ["How many waffles does it make?", "Hoeveel wafels zijn het?"]
+      ["Add the melted butter and the egg whites, beaten to snow.", "Voeg de gesmolten boter en de eiwitten toe, tot sneeuw geklopt."],
+      ["Heat the waffle iron well and bake the waffles until golden brown and crisp. The time and heat depend on your waffle iron: start with about 5 min per waffle on a high setting, and adjust after the first one.", "Laat het wafelijzer goed heet worden en bak de wafels goudbruin en krokant. De tijd en warmte hangen af van je wafelijzer: begin met ongeveer 5 min per wafel op een hoge stand en pas aan na de eerste.", { min: 5, extra: 1 }]
     ]
   },
   {
-    id: "sunburst-chicken", art: ["sails", "s2"], cat: "mains", cuisine: "other", main: "chicken",
+    id: "sunburst-chicken", art: ["sails", "s2"], cat: "mains", cuisine: "filipino", main: "chicken",
     name: ["Sunburst chicken", "Sunburst chicken"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 4, act: 60, wait: 480, src: SRC,
     ing: [
-      { i: "drumstick" },
-      { i: "salt" },
-      { i: "pepper" },
-      { i: "vinegar" },
-      { i: "lemon" },
-      { i: "flour" },
-      { i: "egg" },
-      { i: "oil", x: ["pure", "pure"] }
+      { i: "drumstick", q: 12, u: "pc", x: ["about 1.4 kg", "ongeveer 1,4 kg"] },
+      { i: "salt", q: 1, u: "tsp" },
+      { i: "pepper", q: 0.5, u: "tsp" },
+      { i: "vinegar", q: 60, u: "ml" },
+      { i: "lemon", q: 1, u: "pc", x: ["juice", "sap"] },
+      { i: "egg", q: [1, 2], u: "pc" },
+      { i: "flour", q: 1, u: "cup" },
+      { i: "oil", x: ["for frying", "om te frituren"] }
     ],
     steps: [
-      ["Marinate the drumsticks overnight in salt, pepper, vinegar and lemon.", "Marineer de kippenbouten een nacht in zout, peper, azijn en citroen."],
-      ["Drain off the marinade. Beat an egg and spread it over the chicken, or mix it in.", "Giet de marinade af. Klop een ei los en bestrijk de kip ermee, of meng het eronder."],
-      ["Coat with a little flour and fry one by one.", "Haal door een beetje bloem en bak ze een voor een."]
-    ],
-    ask: [
-      ["All amounts: how many drumsticks, and how much vinegar, lemon and flour?", "Alle hoeveelheden: hoeveel kippenbouten, en hoeveel azijn, citroen en bloem?"],
-      ["The words after \"pure oil\" and at the edge of the last lines are faded. Is anything missing about the oil or the frying?", "De woorden na \"pure oil\" en aan de rand van de laatste regels zijn vervaagd. Ontbreekt er iets over de olie of het bakken?"],
-      ["How long do they fry?", "Hoelang moeten ze bakken?"],
-      ["For how many people is it?", "Voor hoeveel personen is het?"]
+      ["Mix the salt, pepper, vinegar and lemon juice. Marinate the drumsticks in it overnight in the fridge.", "Meng het zout, de peper, de azijn en het citroensap. Marineer de kippenbouten hierin een nacht in de koelkast."],
+      ["Drain off the marinade. Beat the egg and spread it over the chicken, or mix it in.", "Giet de marinade af. Klop het ei los en bestrijk de kip ermee, of meng het eronder."],
+      ["Heat a layer of oil of about {cm5} in a deep pan to {C175}.", "Verhit een laag olie van ongeveer {cm5} in een diepe pan tot {C175}."],
+      ["Coat the drumsticks one by one with a little flour and fry them in batches until crispy, about 15 min. They are done at 74°C (165°F) in the thickest part.", "Haal de kippenbouten een voor een door een beetje bloem en frituur ze in porties krokant, ongeveer 15 min. Ze zijn gaar bij 74°C (165°F) in het dikste deel.", { min: 15, extra: 3 }]
     ]
   },
   {
     id: "banana-cake", art: ["beach", "s2"], cat: "desserts", cuisine: "other", main: "fruit",
     name: ["Banana cake", "Bananencake"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 12, act: 65, src: SRC,
     ing: [
-      { i: "flour", q: 2.5, u: "cup" },
-      { i: "egg", q: 3, u: "pc" },
+      { i: "margarine", q: 0.6667, u: "cup", x: ["soft, or oil", "zacht, of olie"] },
       { i: "sugar", q: 1.5, u: "cup" },
+      { i: "egg", q: 3, u: "pc" },
+      { i: "banana", q: 2, u: "pc", x: ["ripe, mashed", "rijp, geplet"] },
+      { i: "selfRising", q: 2.5, u: "cup" },
       { i: "buttermilk", q: 160, u: "ml" },
-      { i: "margarine", q: 0.6667, u: "cup", x: ["or oil", "of olie"] },
-      { i: "banana", q: 2, u: "pc" },
-      { i: "peanuts", x: ["1¼, grated (unit not noted)", "1¼, geraspt (eenheid niet genoteerd)"] }
+      { i: "walnuts", q: 1.25, u: "cup", x: ["chopped", "gehakt"] }
     ],
     steps: [
-      ["Bake for 45 min at {C175}.", "Bak 45 min op {C175}.", { min: 45, extra: 5 }]
-    ],
-    ask: [
-      ["How do you make the batter? The note only has the oven time.", "Hoe maak je het beslag? Op het briefje staat enkel de oventijd."],
-      ["Baking powder and baking soda (1¼ tsp each) are crossed out. Is the flour self-rising?", "Bakpoeder en baksoda (elk 1¼ tl) zijn doorstreept. Is de bloem zelfrijzend?"],
-      ["1¼ of peanuts: cups?", "1¼ pindanoten: cups?"],
-      ["For how many people is it?", "Voor hoeveel personen is het?"]
+      ["Preheat the oven to {C175}. Grease a baking pan of about 33 x 23 cm.", "Verwarm de oven voor op {C175}. Vet een bakvorm van ongeveer 33 x 23 cm in."],
+      ["Beat the margarine and sugar until light and fluffy. Beat in the eggs one at a time.", "Klop de margarine en suiker licht en luchtig. Klop de eieren er een voor een door."],
+      ["Add the flour and buttermilk in turns and mix until just combined.", "Voeg om de beurt bloem en karnemelk toe en meng tot alles net gemengd is."],
+      ["Fold in the mashed bananas and the walnuts. Spread in the pan.", "Spatel de geplette bananen en de walnoten erdoor. Verdeel in de vorm."],
+      ["Bake for 45 min at {C175}, until a skewer comes out clean.", "Bak 45 min op {C175}, tot een prikker er schoon uitkomt.", { min: 45, extra: 5 }]
     ]
   },
   {
     id: "puto", art: ["sails", "olivebranch"], cat: "desserts", cuisine: "filipino", main: "rice",
     name: ["Puto (Filipino rice cake)", "Puto (Filipijnse rijstcake)"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 36, per: "pieces", act: 60, wait: 20, src: SRC,
     ing: [
-      { i: "riceFlour", q: 1, u: "cup", x: ["the note says tepung beras", "op het briefje: tepung beras"] },
-      { i: "vanillaSugar", q: 2, u: "pack" },
+      { i: "riceFlour", q: 1, u: "cup", x: ["tepung beras", "tepung beras"] },
+      { i: "flour", q: 3, u: "cup" },
+      { i: "bakingPowder", q: 2, u: "tbsp" },
       { i: "sugar", q: 1, u: "cup", x: ["white", "wit"] },
-      { i: "coconutMilk", q: 2, u: "can" },
-      { i: "flour", x: ["estimate", "op het gevoel"] },
-      { i: "egg", q: 2, u: "pc" },
-      { i: "yeast", x: ["or \"viking\"", "of \"viking\""] }
+      { i: "vanillaSugar", q: 2, u: "pack" },
+      { i: "egg", q: 2, u: "pc", x: ["beaten", "losgeklopt"] },
+      { i: "coconutMilk", q: 2, u: "can", x: ["400 ml each", "van 400 ml"] },
+      { i: "butter", x: ["for the molds", "voor de vormpjes"] }
     ],
-    steps: [],
-    ask: [
-      ["The steps: Mom's note only has the ingredients. Is it steamed, and for how long?", "De bereiding: op mama's briefje staan enkel de ingrediënten. Wordt het gestoomd, en hoelang?"],
-      ["The last line looks like \"gist or viking\". What is viking, and how much yeast?", "De laatste regel lijkt op \"gist or viking\". Wat is viking, en hoeveel gist?"],
-      ["Roughly how much flour, and what size are the cans of coconut milk?", "Hoeveel bloem ongeveer, en hoe groot zijn de blikken kokosmelk?"],
-      ["How many does it make?", "Hoeveel stuks zijn het?"]
+    steps: [
+      ["Whisk the rice flour, flour, baking powder, sugar and vanilla sugar together.", "Meng de rijstbloem, bloem, het bakpoeder, de suiker en vanillesuiker met een garde."],
+      ["Add the eggs and coconut milk and stir until smooth. Let the batter rest for 20 min.", "Voeg de eieren en kokosmelk toe en roer glad. Laat het beslag 20 min rusten.", { min: 20, extra: 5 }],
+      ["Bring water to a boil in a steamer. Wrap the lid in a cloth, so no water drips on the puto.", "Breng water aan de kook in een stoompan. Wikkel een doek om het deksel, zodat er geen water op de puto druppelt."],
+      ["Grease small molds, stir the batter and fill them about three quarters full.", "Vet kleine vormpjes in, roer het beslag om en vul ze voor ongeveer driekwart."],
+      ["Steam for about 15 min per batch, until a toothpick comes out clean. Let them cool a little before you take them out.", "Stoom ongeveer 15 min per lading, tot een tandenstoker er schoon uitkomt. Laat ze wat afkoelen voor je ze uit de vormpjes haalt.", { min: 15, extra: 3 }]
     ]
   },
   {
     id: "cassava-cake", art: ["tower", "s3"], cat: "desserts", cuisine: "filipino", main: "other",
     name: ["Cassava cake", "Cassavecake"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 12, act: 80, src: SRC,
     ing: [
+      { i: "cassava", q: 1000, u: "g", x: ["peeled and grated, or frozen grated", "geschild en geraspt, of geraspt uit de diepvries"] },
       { i: "egg", q: 3, u: "pc" },
       { i: "coconutMilk", q: 720, u: "ml" },
-      { i: "cassava", q: 1000, u: "g", x: ["the note says \"pure\"", "op het briefje: \"pure\""] },
-      { i: "coffeeMilk", q: 240, u: "ml", x: ["as a substitute", "als vervanging"] },
-      { i: "butter", q: 0.25, u: "cup", x: ["or margarine", "of margarine"] },
-      { g: ["Topping", "Topping"] },
+      { i: "coffeeMilk", q: 240, u: "ml", x: ["or evaporated milk", "of geëvaporeerde melk"] },
+      { i: "butter", q: 0.25, u: "cup", x: ["melted, or margarine", "gesmolten, of margarine"] },
+      { g: ["Topping, optional and to taste", "Topping, optioneel en naar smaak"] },
       { i: "condensedMilk" },
-      { i: "coconutMilk", q: 240, u: "ml" },
-      { i: "flour", q: 3, u: "tbsp" },
-      { i: "egg", q: 1, u: "pc" }
+      { i: "coconutMilk" },
+      { i: "flour" },
+      { i: "egg" }
     ],
     steps: [
-      ["Bake for 1 hour at {C175}.", "Bak 1 uur op {C175}.", { min: 60, extra: 5 }]
+      ["Preheat the oven to {C175}. Grease an oven dish of about 33 x 23 cm.", "Verwarm de oven voor op {C175}. Vet een ovenschaal van ongeveer 33 x 23 cm in."],
+      ["Mix the cassava, eggs, coconut milk, coffee milk and melted butter well. Pour into the dish.", "Meng de cassave, eieren, kokosmelk, koffiemelk en gesmolten boter goed. Giet in de schaal."],
+      ["Bake for 1 hour at {C175}, until firm in the middle. Let it cool down.", "Bak 1 uur op {C175}, tot het midden stevig is. Laat afkoelen.", { min: 60, extra: 5 }],
+      ["Optional topping: stir the flour into the condensed milk and coconut milk in a saucepan. Cook over low heat for 10 to 15 min, stirring all the time, until thick. Stir in the beaten egg and let it cook 1 or 2 min more.", "Optionele topping: roer de bloem door de gecondenseerde melk en kokosmelk in een steelpan. Laat 10 tot 15 min indikken op een laag vuur en blijf roeren. Roer het losgeklopte ei erdoor en laat nog 1 of 2 min garen."],
+      ["Spread the topping over the cooled cake.", "Verdeel de topping over de afgekoelde cake."]
     ],
     ask: [
-      ["How do you mix it, and does the topping go on before or during baking?", "Hoe meng je alles, en komt de topping erop voor of tijdens het bakken?"],
-      ["2 cups of sugar is crossed out. No sugar at all?", "2 cups suiker is doorstreept. Helemaal geen suiker?"],
-      ["What does the coffee milk replace?", "Wat vervangt de koffiemelk?"],
-      ["Does \"pure\" mean plain cassava or purée?", "Betekent \"pure\" gewone cassave of puree?"],
-      ["How much condensed milk?", "Hoeveel gecondenseerde melk?"],
-      ["For how many people is it?", "Voor hoeveel personen is het?"]
+      ["Sugar: Mom crossed out 2 cups, so there is none in the cake. Traditional recipes do use it. Leave it out, or add some?", "Suiker: mama heeft 2 cups doorstreept, dus er zit er geen in de cake. Traditionele recepten gebruiken het wel. Weglaten, of toch wat toevoegen?"]
     ]
   },
   {
-    id: "lumpia", art: ["sea", "rosemary"], cat: "starters", cuisine: "filipino", main: "other",
+    id: "lumpia", art: ["sea", "rosemary"], cat: "starters", cuisine: "filipino", main: "pork",
     name: ["Lumpia", "Loempia"], kitchen: ["Mom", "Mama"],
-    serves: 1, per: "batch", src: ["Mom's cookbook", "Mama's kookboek"],
+    serves: 50, per: "pieces", act: 90, src: SRC,
     ing: [
-      { i: "pepper", x: ["black", "zwart"] },
-      { i: "salt" },
+      { i: "porkMince", q: 500, u: "g" },
+      { i: "vealMince", q: 500, u: "g" },
+      { i: "carrot", q: 3, u: "pc", x: ["finely chopped", "fijngehakt"] },
+      { i: "onion", q: 3, u: "pc", x: ["finely chopped", "fijngehakt"] },
+      { i: "garlic", q: 6, u: "clove", x: ["finely chopped", "fijngehakt"] },
       { i: "egg", q: 3, u: "pc" },
+      { i: "salt", q: 2, u: "tsp" },
+      { i: "pepper", q: 1, u: "tsp", x: ["black", "zwart"] },
       { i: "sugar", x: ["a bit", "een beetje"] },
-      { i: "carrot" },
-      { i: "garlic" },
-      { i: "onion" },
-      { i: "msg" }
+      { i: "msg", x: ["a bit", "een beetje"] },
+      { i: "lumpiaWrap", q: 1, u: "pack", x: ["about 50, thawed", "ongeveer 50, ontdooid"] },
+      { i: "oil", x: ["for frying", "om te frituren"] }
     ],
-    steps: [],
-    ask: [
-      ["The steps: Mom's note only has the ingredients.", "De bereiding: op mama's briefje staan enkel de ingrediënten."],
-      ["The title says \"1 kilo\". Of which meat? No meat is listed.", "Bij de titel staat \"1 kilo\". Van welk vlees? Er staat geen vlees bij."],
-      ["Which wrappers, and how many?", "Welke loempiavellen, en hoeveel?"],
-      ["3 eggs? The number was written over, and there is a loose + behind it.", "3 eieren? Het cijfer is overschreven en er staat nog een losse + achter."],
-      ["How many carrots, onions and cloves of garlic?", "Hoeveel wortels, ajuinen en teentjes look?"],
-      ["Fried in oil, and for how long?", "Gebakken in olie, en hoelang?"]
+    steps: [
+      ["Mix the pork, veal, carrots, onions, garlic, eggs, salt, pepper, sugar and MSG well.", "Meng het varkens- en kalfsgehakt, de wortels, ajuinen, look, eieren, zout, peper, suiker en ve-tsin goed."],
+      ["Lay a wrapper in front of you with a corner pointing at you. Put 1½ to 2 tablespoons of filling on it in a thin line, fold in both sides and roll up tightly. Seal the end with a little water.", "Leg een vel voor je met een punt naar je toe. Leg er 1½ tot 2 eetlepels vulling op in een dunne lijn, vouw beide zijkanten in en rol strak op. Plak het uiteinde dicht met een beetje water."],
+      ["Heat a layer of oil of about {cm5} in a deep pan to {C175}.", "Verhit een laag olie van ongeveer {cm5} in een diepe pan tot {C175}."],
+      ["Fry in batches for 4 to 5 min, until golden and crispy and the filling is cooked through (74°C, 165°F). Drain on paper towel.", "Frituur in porties 4 tot 5 min, tot ze goudbruin en krokant zijn en de vulling gaar is (74°C, 165°F). Laat uitlekken op keukenpapier.", { min: 4, extra: 1 }]
     ]
   }
 ];
