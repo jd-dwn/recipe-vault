@@ -10,6 +10,7 @@
      a step can have a third part, { min: 20, extra: 5 }: a timer of 20 min that then offers 5 more
      step text: {C180} is an oven temperature, {cm0.5} is a length. Both follow the EU/US button.
      kitchen: ["Mom", "Mama"] shows "From the kitchen of Mom" | tip: a short handwritten tip under the steps
+     art: ["sails", "rosemary"] picks its own painting and fruit; without it the category decides (see ART in app.js)
    BASICS: what a kitchen usually has, for the "Always at home" list. on: ticked from the start
    After any change run: python3 tools/release.py */
 
@@ -102,7 +103,7 @@ const RECIPES = [
     serve: ["Crusty bread, focaccia or naan", "Knapperig brood, focaccia of naan"]
   },
   {
-    id: "artichoke-dip", tip: ["Serve it while it's warm!", "Lekker warm opdienen!"], cat: "starters", cuisine: "american", main: "veggie",
+    id: "artichoke-dip", art: ["sea", "olivebranch"], tip: ["Serve it while it's warm!", "Lekker warm opdienen!"], cat: "starters", cuisine: "american", main: "veggie",
     name: ["Artichoke dip", "Artisjokdip"],
     serves: 4, servesTo: 6, act: 40, src: ["Recipe book", "Receptenboek"],
     ing: [
@@ -195,7 +196,7 @@ const RECIPES = [
     ]
   },
   {
-    id: "brownie-cookies", tip: ["Mix only briefly!", "Maar kort mengen!"], cat: "desserts", cuisine: "american", main: "chocolate",
+    id: "brownie-cookies", art: ["sea", "s3"], tip: ["Mix only briefly!", "Maar kort mengen!"], cat: "desserts", cuisine: "american", main: "chocolate",
     name: ["Brownie cookies", "Browniekoekjes"],
     serves: 12, servesTo: 15, per: "cookies", act: 45, wait: 60, src: ["Recipe book", "Receptenboek"],
     ing: [

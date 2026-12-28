@@ -32,7 +32,7 @@ const W = {
   gempty: ["Your list is empty. Add a recipe with the basket button, or type an item above.", "Je lijst is leeg. Voeg een recept toe met het mandje, of typ hierboven iets."], share: ["Share list", "Lijst delen"], copied: ["List copied", "Lijst gekopieerd"], copyfail: ["Your browser blocked copying", "Je browser blokkeerde het kopiëren"], clear: ["Clear list", "Lijst wissen"], cleared: ["List cleared", "Lijst gewist"], left: ["left to get", "te halen"], alldone: ["You have everything", "Je hebt alles"], self: ["you", "jij"], remove: ["Remove", "Verwijderen"], itemgone: ["Item removed", "Item verwijderd"],
   bintro: ["Your tried log, favorites, notes and grocery list are saved on this device only. Make a backup now and then, or use one to move everything to another phone or laptop.", "Je log, favorieten, notities en boodschappenlijst staan alleen op dit toestel. Maak af en toe een back-up, of gebruik er een om alles naar een andere telefoon of laptop te verhuizen."],
   bsave: ["Save a backup", "Back-up bewaren"], bload: ["Restore a backup", "Back-up terugzetten"], bwarn: ["Restoring replaces what is on this device now.", "Terugzetten vervangt wat nu op dit toestel staat."], bdone: ["Backup restored", "Back-up teruggezet"], bbad: ["That file isn't a Recipe Vault backup", "Dat bestand is geen back-up van Recipe Vault"], blast: ["Last backup", "Laatste back-up"], bnever: ["No backup made yet", "Nog geen back-up gemaakt"],
-  nosave: ["This browser isn't saving your changes", "Deze browser bewaart je wijzigingen niet"], fresh: ["The app has been updated", "De app is bijgewerkt"], reload: ["Refresh", "Vernieuwen"], units: ["Measurements", "Maten"], lang: ["Language", "Taal"], status: ["Status", "Status"], about: ["About this book", "Over dit boek"], drawing: ["Drawing", "Tekening"], table: ["Wooden table", "Houten tafel"], linen: ["Linen cover", "Linnen kaft"], edited: ["edited", "bewerkt"], turnh: ["Swipe sideways, or use the arrow keys, to turn the page.", "Veeg opzij, of gebruik de pijltjestoetsen, om te bladeren."], fridge: ["wait", "wachten"]
+  nosave: ["This browser isn't saving your changes", "Deze browser bewaart je wijzigingen niet"], fresh: ["The app has been updated", "De app is bijgewerkt"], reload: ["Refresh", "Vernieuwen"], units: ["Measurements", "Maten"], lang: ["Language", "Taal"], status: ["Status", "Status"], about: ["About this book", "Over dit boek"], close: ["Close the book", "Sluit het boek"], paint: ["Paintings", "Schilderijen"], waterc: ["and watercolors by", "en aquarellen van"], herbs: ["Fruit and herbs", "Fruit en kruiden"], linen: ["Linen cover", "Linnen kaft"], edited: ["edited", "bewerkt"], turnh: ["Swipe sideways, or use the arrow keys, to turn the page.", "Veeg opzij, of gebruik de pijltjestoetsen, om te bladeren."], fridge: ["wait", "wachten"]
 };
 
 /* ---------- saved on this device ---------- */
@@ -185,7 +185,7 @@ function home() {
   const extra = [F.cuisine, F.time, F.main, F.st !== "all"].filter(Boolean).length, list = RECIPES.filter(matches);
   const times = { 30: W.t30, 60: W.t60, 61: W.t61 }, cats = Object.keys(CATS).filter(c => RECIPES.some(r => r.cat === c));
   const cooking = Object.keys(S.cook).map(byId).filter(Boolean);
-  return spread("hm", `<div class="cover"><img src="img/cupboard.webp" alt="" width="800" height="913"><h1>Recipe Vault</h1><p id="count" aria-live="polite">${countText(list.length)}</p></div>
+  return spread("hm", `<div class="cover"><button type="button" class="arch" data-do="cover" aria-label="${t("close")}" title="${t("close")}"><img src="img/sea.webp" alt="" width="950" height="1320"></button><img class="sprig" src="img/s1.webp" alt="" width="760" height="857"><h1>Recipe Vault</h1><p id="count" aria-live="polite">${countText(list.length)}</p></div>
   <div class="find"><label class="sb">${icon("search")}<input type="search" id="q" value="${esc(F.q)}" placeholder="${t("search")}" aria-label="${t("search")}" autocomplete="off" enterkeyhint="search"></label>
   <div class="cats" role="group" aria-label="${S.lang ? "Categorieën" : "Categories"}">${seg([["", t("all")], ...cats.map(c => [c, esc(L(CATS[c]))])], F.cat, "cat")}</div>
   <div class="opts"><button type="button" class="quiet" data-do="surprise">${icon("dice")}${t("surprise")}</button><button type="button" class="quiet" data-do="filters" aria-expanded="${filtersOpen}" aria-controls="more">${icon("sift")}${t("filters")}${extra ? ` (${extra})` : ""}</button></div>
@@ -203,6 +203,8 @@ function foot(k, d) {
 }
 
 /* ---------- one recipe ---------- */
+/* The painting on top (img/b-*.webp) and the fruit or herb on it, per category. A recipe can have its own with art: [painting, fruit]. */
+const ART = { breakfast: ["beach", "pomegranate"], starters: ["sails", "rosemary"], salads: ["tower", "s2"], mains: ["sea", "olivebranch"], sides: ["tower", "rosemary"], desserts: ["amalfi", "s1"], drinks: ["beach", "s3"] };
 let N = {};
 const amount = r => N[r.id] || (S.plan.find(p => p.id === r.id) || {}).n || r.serves;
 function ingList(r) {
@@ -216,7 +218,7 @@ function ingList(r) {
 function recipe(r) {
   const n = amount(r), plan = S.plan.find(p => p.id === r.id), f = n / r.serves, fs = [[.5, "½x"], [1, "1x"], [2, "2x"], [3, "3x"]], k = "r-" + r.id, h = log(r.id);
   const cart = !plan ? `data-do="toplan" data-id="${r.id}">${icon("basket")}${t("addg")}` : plan.n !== n ? `data-do="toplan" data-id="${r.id}">${icon("basket")}${t("updg")}` : `data-do="cart" data-id="${r.id}" aria-pressed="true" title="${t("remg")}">${icon("check")}${t("ing_on")}`;
-  return spread("rec", `<a class="bk" href="#recipes">${icon("back")}${t("back")}</a>
+  return spread("rec", `<div class="band" style="background-image:url(img/b-${(r.art || ART[r.cat])[0]}.webp)"></div><img class="fruit" src="img/${(r.art || ART[r.cat])[1]}.webp" alt=""><a class="bk" href="#recipes">${icon("back")}${t("back")}</a>
   <div class="ttl"><h1>${esc(L(r.name))}</h1><p>${timeText(r)}<br>${esc(L(CATS[r.cat]))}, ${esc(L(CUISINES[r.cuisine]))}<br>${r.kitchen ? `${t("from")} ${esc(L(r.kitchen))}<br>` : ""}${logText(r.id)} ${rating(r.id) ? starRow(rating(r.id)) : ""}</p></div>
   <section class="in"><h2>${t("ing")}</h2>
     <div class="tools"><div class="count" role="group" aria-label="${t("how")}"><button type="button" class="sq" data-do="less" data-id="${r.id}" aria-label="${t("less")}">−</button><input type="number" inputmode="numeric" min="1" max="200" id="n" data-id="${r.id}" value="${n}" aria-label="${t("how")}"><span>${unitName(r, n)}</span><button type="button" class="sq" data-do="plus" data-id="${r.id}" aria-label="${t("more")}">+</button></div>
@@ -394,7 +396,7 @@ function shareText() {
 function backup() {
   const a = (u, x) => `<a href="${u}" target="_blank" rel="noopener">${x}</a>`, by = a("https://creativecommons.org/licenses/by/2.0/", "CC BY 2.0");
   return spread("safe", `${head("backup")}<h1>${t("backup")}</h1><p>${t("bintro")}</p>${FRAMED ? `<p class="hint">${t("framed")}</p>` : ""}<p class="hint">${S.backup ? `${t("blast")}: ${nice(S.backup)}` : t("bnever")}</p><div class="acts"><button type="button" class="go" data-do="bsave">${t("bsave")}</button><button type="button" class="alt" data-do="bload">${t("bload")}</button></div><p class="hint">${t("bwarn")}</p><input type="file" id="bfile" accept=".json,application/json" hidden>${foot("backup", -1)}`,
-  `<section class="about"><h2>${t("about")}</h2><p>${t("turnh")}</p><p class="hint">${t("drawing")}: ${a("https://www.gutenberg.org/ebooks/12238", "Science in the Kitchen, E. E. Kellogg")}<br>${t("table")}: ${a("https://www.flickr.com/photos/benhosking/4455687333", "Ben Hosking")} (${by}, ${t("edited")})<br>${t("linen")}: ${a("https://www.flickr.com/photos/27668445@N03/3191145617", "Caleb")} (${by}, ${t("edited")})</p></section>`);
+  `<section class="about"><h2>${t("about")}</h2><p>${t("turnh")}</p><p class="hint">${t("paint")}: ${a("https://americanart.si.edu", "Smithsonian American Art Museum")}, CC0. William de Leftwich Dodge, Italy, The Mediterranean (1932), ${t("waterc")} Cass Gilbert (1898, 1933).<br>${t("herbs")}: ${a("https://www.biodiversitylibrary.org", "Köhler's Medizinal-Pflanzen")} (1887)<br>${t("linen")}: ${a("https://www.flickr.com/photos/27668445@N03/3191145617", "Caleb")} (${by}, ${t("edited")})</p></section>`);
 }
 
 /* ---------- drawing the page ---------- */
@@ -510,17 +512,27 @@ function turn(next) {
   }, () => { cur = was; render(); scrollTo(0, y); });
 }
 /* The cover opens once each time the app starts. A tap opens it right away. */
-function openCover() {
-  try { if (calm.matches || S.timers.length || sessionStorage.opened) return; sessionStorage.opened = 1; } catch (e) { return; }
+/* The cover: a wall of tiles around a window on the sea. */
+function coverHtml(w, h, one) {
+  const C = one ? 3 : 4, rows = Math.max(one ? 6 : 5, Math.round(h / (w / C))), P = one ? [1, 2, 2, rows - 2] : [2, 2, 2, rows - 2];
+  /* Which tile goes where: chosen by hand, so that no two neighbors match. */
+  const set = (one ? "round lattice star scroll wind spritz olive arc lattice scroll olive round star wind" : "star lattice scroll round scroll olive wind arc spritz star lattice scroll round wind olive star arc lattice round spritz").split(" ");
+  let k = 0, x = "";
+  for (let y = 1; y <= rows; y++) for (let c = 1; c <= C; c++) if (!(c >= P[0] && c < P[0] + P[2] && y >= P[1] && y < P[1] + P[3])) x += `<span style="grid-area:${y}/${c};background-image:url(img/t-${set[k++ % set.length]}.webp)"></span>`;
+  return `<div class="tiles" style="grid-template:repeat(${rows},1fr)/repeat(${C},1fr)">${x}<div class="panel" style="grid-area:${P[1]}/${P[0]}/span ${P[3]}/span ${P[2]}"><i></i><b>Recipe<br>Vault</b></div></div><img class="s1" src="img/s1.webp" alt=""><img class="s2" src="img/s3.webp" alt="">`;
+}
+function openCover(again) {
+  if (turning || calm.matches) return;
+  if (!again) { if (S.timers.length) return; try { if (sessionStorage.opened) return; sessionStorage.opened = 1; } catch (e) { } }
   const b = $("#view"), one = phone.matches, W = b.offsetWidth, H = one ? innerHeight + 40 : b.offsetHeight;
   const st = stageOn(b, H, 0), N = 1, w = one ? W : W / 2;
-  const lid = el("lid", { width: px(w), height: px(one ? Math.min(H, innerHeight) : H) }); lid.innerHTML = `<i></i><b>Recipe Vault</b>`;
+  const lid = el("lid", { width: px(w), height: px(one ? Math.min(H, innerHeight) : H) }); lid.innerHTML = coverHtml(w, one ? Math.min(H, innerHeight) : H, one);
   if (!one) { document.body.classList.add("apart"); app.style.transform = `translateX(${-W / 4}px)`; }
   document.body.classList.add("closed");
   const go = leaf({ stage: st, N, s: 1, spine: one ? 0 : W / 2, top: 0, w, h: H, front: () => lid, back: () => one ? null : copy(b, W, H, 0, 0) });
   const m = mover(p => { go(p); if (!one) app.style.transform = `translateX(${-W / 4 * (1 - p)}px)`; }, () => { st.remove(); app.style.transform = ""; document.body.classList.remove("closed", "apart"); });
   let started = false; const start = () => { if (!started) { started = true; m.run(1, 1300); } };
-  st.inert = false; st.onclick = start; setTimeout(start, 900);
+  st.inert = false; st.onclick = start; setTimeout(start, 1600);
 }
 const near = d => cur.v === "cook" ? null : beside(cur.k, d);
 const goto = k => { if (k) location.hash = k; };
@@ -564,6 +576,7 @@ const kept = i => S.cook[i] = S.cook[i] || { n: amount(byId(i)), s: {}, i: {} };
 const tm = b => S.timers.find(x => x.id === b.dataset.id && x.step === +b.dataset.k) || {};
 function endCook(i) { delete S.cook[i]; S.timers = S.timers.filter(x => x.id !== i); fin = { r: 0, n: "" }; save(); location.hash = "r-" + i; }
 const DO = {
+  cover() { scrollTo(0, 0); openCover(true); },
   undo() { const f = undoFn; undoFn = null; $("#toast").innerHTML = ""; if (f) { f(); save(); render(true); } },
   made: b => madeIt(b.dataset.id),
   fav(b) { const i = b.dataset.id; if (S.fav[i]) delete S.fav[i]; else S.fav[i] = 1; save(); render(true); },
