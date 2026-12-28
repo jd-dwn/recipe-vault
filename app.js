@@ -24,7 +24,7 @@ const W = {
   made: ["Made it today", "Vandaag gemaakt"], madeS: ["Made it", "Gemaakt"], logged: ["Saved: made today", "Bewaard: vandaag gemaakt"], already: ["Today is already in your log", "Vandaag staat al in je log"], undo: ["Undo", "Ongedaan maken"],
   notyet: ["Not tried yet", "Nog niet geprobeerd"], history: ["When you made it", "Wanneer je het maakte"], hhint: ["Give it stars, add a note, or tap a date to change it.", "Geef sterren, schrijf een notitie of tik op een datum om hem te wijzigen."], hnone: ["Nothing here yet. Tap \"Made it today\" the first time you cook this.", "Nog niets. Tik op \"Vandaag gemaakt\" als je dit voor het eerst maakt."],
   fav: ["Favorite", "Favoriet"], back: ["All recipes", "Alle recepten"], ing: ["Ingredients", "Ingrediënten"], steps: ["Steps", "Bereiding"], servew: ["Serve with", "Serveer met"], notes: ["Your notes", "Jouw notities"], nph: ["Less sugar next time?", "Volgende keer minder suiker?"], source: ["From", "Uit"],
-  how: ["How much are you making?", "Hoeveel maak je?"], people: ["people", "personen"], person: ["person", "persoon"], cookies: ["cookies", "koekjes"], less: ["Less", "Minder"], more: ["More", "Meer"],
+  how: ["How much are you making?", "Hoeveel maak je?"], batch: ["batch", "keer het recept"], batches: ["batches", "keer het recept"], nosteps: ["Not written down yet.", "Nog niet opgeschreven."], tocheck: ["Still to check", "Nog na te vragen"], people: ["people", "personen"], person: ["person", "persoon"], cookies: ["cookies", "koekjes"], less: ["Less", "Minder"], more: ["More", "Meer"],
   scaled: ["Only the amounts change. Check the oven time and pan size yourself.", "Enkel de hoeveelheden veranderen. Kijk zelf de oventijd en de grootte van je vorm na."],
   usnote: ["Cup amounts are close estimates. For baking, use the grams.", "Cups zijn een goede schatting. Gebruik voor gebak de grammen."],
   addg: ["Add to groceries", "Op boodschappenlijst"], updg: ["Update groceries", "Boodschappen aanpassen"], ing_on: ["On your grocery list", "Op je boodschappenlijst"], remg: ["Remove from groceries", "Van boodschappenlijst halen"], added: ["Added to groceries", "Op je boodschappenlijst gezet"], removed: ["Removed from groceries", "Van je boodschappenlijst gehaald"],
@@ -78,8 +78,8 @@ const nice = s => { const [y, m, d] = s.split("-"); return new Date(y, m - 1, d)
 const byName = (a, b) => L(a.name).localeCompare(L(b.name));
 const log = id => S.log[id] || [];
 const mins = (a, b) => (b ? b + (S.lang ? " tot " : " to ") : "") + a + " min";
-const timeText = r => mins(r.act, r.actFrom) + (r.wait ? ` + ${r.wait >= 60 && r.wait % 60 === 0 ? r.wait / 60 + (S.lang ? " u" : " h") : r.wait + " min"} ${t("fridge")}` : "");
-const unitName = (r, n) => r.per ? t(r.per) : t(n === 1 ? "person" : "people");
+const timeText = r => !r.act ? "" : mins(r.act, r.actFrom) + (r.wait ? ` + ${r.wait >= 60 && r.wait % 60 === 0 ? r.wait / 60 + (S.lang ? " u" : " h") : r.wait + " min"} ${t("fridge")}` : "");
+const unitName = (r, n) => r.per === "batch" ? t(n > 1 ? "batches" : "batch") : r.per ? t(r.per) : t(n === 1 ? "person" : "people");
 function logText(id) {
   const x = log(id);
   if (!x.length) return t("notyet");
@@ -89,7 +89,7 @@ const rating = id => { const x = log(id).filter(e => e.r); return x.length ? x.r
 const star = on => `<svg class="star${on ? " on" : ""}" viewBox="0 0 24 24" aria-hidden="true">${I.star}</svg>`;
 const starRow = v => `<span class="stars" role="img" aria-label="${+v.toFixed(1)} ${t("stars")}">${[1, 2, 3, 4, 5].map(k => star(k <= Math.round(v))).join("")}</span>`;
 const starPick = (v, attrs) => `<span class="stars pick" role="group" aria-label="${t("howwas")}">${[1, 2, 3, 4, 5].map(k => `<button type="button" data-do="star" ${attrs} data-v="${k}" aria-pressed="${k === v}" aria-label="${k} ${t("stars")}">${star(k <= v)}</button>`).join("")}</span>`;
-const atHome = k => !!S.home[k] || S.homeOwn.some(x => Units.find(x, S.lang) === k);
+const atHome = k => !!INGREDIENTS[k].tap || !!S.home[k] || S.homeOwn.some(x => Units.find(x, S.lang) === k);
 const I = {
   globe: '<path d="M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17M3.500 12h17M12 3.500c-5 5-5 12 0 17M12 3.500c5 5 5 12 0 17"/>', scale: '<path d="M12 4v15M8 20h8M4.500 7h15M4.500 7L2 13.500h5zM19.500 7L17 13.500h5z"/>', search: '<path d="M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.300 15.300L20.500 20.500"/>', sift: '<path d="M4 7h16M7 12h10M10 17h4"/>',
   star: '<path d="M12 3.200l2.700 5.700 6.100.8-4.500 4.300 1.200 6.200L12 17.100l-5.500 3.100 1.200-6.200L3.200 9.700l6.100-.8z"/>', dice: '<path d="M5 5h14v14H5zM9 9h.01M15 15h.01M12 12h.01M15 9h.01M9 15h.01"/>', pot: '<path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2.500 12H5M19 12h2.500M4 7h16M12 7V4.500"/>', clock: '<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 2M10 2.500h4"/>',
@@ -151,6 +151,7 @@ function matches(r) {
   if (F.cat && r.cat !== F.cat) return false;
   if (F.st === "no" && log(r.id).length || F.st === "yes" && !log(r.id).length || F.st === "fav" && !S.fav[r.id]) return false;
   if (F.cuisine && r.cuisine !== F.cuisine || F.main && r.main !== F.main) return false;
+  if (F.time && !r.act) return false;
   if (F.time === "30" && total(r) > 30 || F.time === "60" && total(r) > 60 || F.time === "61" && total(r) <= 60) return false;
   if (!q) return true;
   const hay = (r.name.join(" ") + " " + r.ing.filter(x => x.i).map(x => INGREDIENTS[x.i].n.join(" ")).join(" ")).toLowerCase().replace(/\|/g, " ");
@@ -164,7 +165,7 @@ const countText = n => S.lang ? `${n} ${n === 1 ? "recept" : "recepten"}` : `${n
 function row(r) {
   const v = rating(r.id), fav = S.fav[r.id], n = log(r.id).length;
   const sub = fav || n ? `<span class="tried">${fav ? `${icon("heart")}<span class="sr">${t("fav")}. </span>` : ""}${n ? logText(r.id) : ""}${v ? starRow(v) : ""}</span>` : "";
-  return `<a href="#r-${r.id}" class="row"><b>${esc(L(r.name))}</b><i></i><small>${timeText(r)}</small>${sub}</a>`;
+  return `<a href="#r-${r.id}" class="row"><b>${esc(L(r.name))}</b>${r.act ? `<i></i><small>${timeText(r)}</small>` : ""}${sub}</a>`;
 }
 const index = list => Object.keys(CATS).map(c => { const x = list.filter(r => r.cat === c).sort(byName); return x.length ? `<section><h2>${esc(L(CATS[c]))}</h2>${x.map(row).join("")}</section>` : ""; }).join("") || `<div class="empty"><p>${t("none")}</p><button type="button" class="alt" data-do="reset">${t("reset")}</button></div>`;
 /* While typing only the list changes, so the search box keeps its cursor. */
@@ -185,7 +186,7 @@ function home() {
   const extra = [F.cuisine, F.time, F.main, F.st !== "all"].filter(Boolean).length, list = RECIPES.filter(matches);
   const times = { 30: W.t30, 60: W.t60, 61: W.t61 }, cats = Object.keys(CATS).filter(c => RECIPES.some(r => r.cat === c));
   const cooking = Object.keys(S.cook).map(byId).filter(Boolean);
-  return spread("hm", `<div class="cover"><button type="button" class="arch" data-do="cover" aria-label="${t("close")}" title="${t("close")}"><img src="img/sea.webp" alt="" width="950" height="1320"></button><img class="sprig" src="img/s1.webp" alt="" width="760" height="857"><h1>Recipe Vault</h1><p id="count" aria-live="polite">${countText(list.length)}</p></div>
+  return spread("hm", `<div class="cover"><button type="button" class="arch" data-do="cover" aria-label="${t("close")}" title="${t("close")}"><img src="img/sea.webp" alt="" width="950" height="1320"><img class="sprig" src="img/s1.webp" alt="" width="760" height="857"></button><h1>Recipe Vault</h1><p id="count" aria-live="polite">${countText(list.length)}</p></div>
   <div class="find"><label class="sb">${icon("search")}<input type="search" id="q" value="${esc(F.q)}" placeholder="${t("search")}" aria-label="${t("search")}" autocomplete="off" enterkeyhint="search"></label>
   <div class="cats" role="group" aria-label="${S.lang ? "Categorieën" : "Categories"}">${seg([["", t("all")], ...cats.map(c => [c, esc(L(CATS[c]))])], F.cat, "cat")}</div>
   <div class="opts"><button type="button" class="quiet" data-do="surprise">${icon("dice")}${t("surprise")}</button><button type="button" class="quiet" data-do="filters" aria-expanded="${filtersOpen}" aria-controls="more">${icon("sift")}${t("filters")}${extra ? ` (${extra})` : ""}</button></div>
@@ -219,15 +220,15 @@ function recipe(r) {
   const n = amount(r), plan = S.plan.find(p => p.id === r.id), f = n / r.serves, fs = [[.5, "½x"], [1, "1x"], [2, "2x"], [3, "3x"]], k = "r-" + r.id, h = log(r.id);
   const cart = !plan ? `data-do="toplan" data-id="${r.id}">${icon("basket")}${t("addg")}` : plan.n !== n ? `data-do="toplan" data-id="${r.id}">${icon("basket")}${t("updg")}` : `data-do="cart" data-id="${r.id}" aria-pressed="true" title="${t("remg")}">${icon("check")}${t("ing_on")}`;
   return spread("rec", `<div class="band" style="background-image:url(img/b-${(r.art || ART[r.cat])[0]}.webp)"></div><img class="fruit" src="img/${(r.art || ART[r.cat])[1]}.webp" alt=""><a class="bk" href="#recipes">${icon("back")}${t("back")}</a>
-  <div class="ttl"><h1>${esc(L(r.name))}</h1><p>${timeText(r)}<br>${esc(L(CATS[r.cat]))}, ${esc(L(CUISINES[r.cuisine]))}<br>${r.kitchen ? `${t("from")} ${esc(L(r.kitchen))}<br>` : ""}${logText(r.id)} ${rating(r.id) ? starRow(rating(r.id)) : ""}</p></div>
+  <div class="ttl"><h1>${esc(L(r.name))}</h1><p>${r.act ? timeText(r) + "<br>" : ""}${esc(L(CATS[r.cat]))}${r.cuisine === "other" ? "" : ", " + esc(L(CUISINES[r.cuisine]))}<br>${r.kitchen ? `${t("from")} ${esc(L(r.kitchen))}<br>` : ""}${logText(r.id)} ${rating(r.id) ? starRow(rating(r.id)) : ""}</p></div>
   <section class="in"><h2>${t("ing")}</h2>
     <div class="tools"><div class="count" role="group" aria-label="${t("how")}"><button type="button" class="sq" data-do="less" data-id="${r.id}" aria-label="${t("less")}">−</button><input type="number" inputmode="numeric" min="1" max="200" id="n" data-id="${r.id}" value="${n}" aria-label="${t("how")}"><span>${unitName(r, n)}</span><button type="button" class="sq" data-do="plus" data-id="${r.id}" aria-label="${t("more")}">+</button></div>
     <div class="cats mult" role="group" aria-label="${t("how")}">${fs.map(([x, l]) => `<button type="button" data-do="mult" data-id="${r.id}" data-v="${x}" aria-pressed="${Math.abs(f - x) < .001}">${l}</button>`).join("")}</div>${unitPick()}</div>
     ${Math.abs(f - 1) > .001 ? `<p class="hint">${t("scaled")}</p>` : ""}
     ${ingList(r)}${S.us ? `<p class="hint">${t("usnote")}</p>` : ""}</section>${foot(k, -1)}`,
-  `<div class="acts"><button type="button" class="go" data-do="cook" data-id="${r.id}">${icon("pot")}${t(S.cook[r.id] ? "resume" : "start")}</button><button type="button" class="alt" ${cart}</button><button type="button" class="alt" data-do="made" data-id="${r.id}">${icon("check")}${t("made")}</button><button type="button" class="alt" data-do="fav" data-id="${r.id}" aria-pressed="${!!S.fav[r.id]}">${icon("heart")}${t("fav")}</button></div>
-  <section class="st"><h2>${t("steps")}</h2><ol>${r.steps.map(s => `<li>${esc(Units.text(L(s), S.us))}</li>`).join("")}</ol>
-    ${r.serve ? `<h3>${t("servew")}</h3><p>${esc(L(r.serve))}</p>` : ""}${r.tip ? `<p class="note">${esc(L(r.tip))}</p>` : ""}</section>
+  `<div class="acts">${r.steps.length ? `<button type="button" class="go" data-do="cook" data-id="${r.id}">${icon("pot")}${t(S.cook[r.id] ? "resume" : "start")}</button>` : ""}<button type="button" class="alt" ${cart}</button><button type="button" class="alt" data-do="made" data-id="${r.id}">${icon("check")}${t("made")}</button><button type="button" class="alt" data-do="fav" data-id="${r.id}" aria-pressed="${!!S.fav[r.id]}">${icon("heart")}${t("fav")}</button></div>
+  <section class="st"><h2>${t("steps")}</h2>${r.steps.length ? `<ol>${r.steps.map(s => `<li>${esc(Units.text(L(s), S.us))}</li>`).join("")}</ol>` : `<p>${t("nosteps")}</p>`}
+    ${r.serve ? `<h3>${t("servew")}</h3><p>${esc(L(r.serve))}</p>` : ""}${r.tip ? `<p class="note">${esc(L(r.tip))}</p>` : ""}${r.ask ? `<div class="check"><h3>${t("tocheck")}</h3><ul>${r.ask.map(x => `<li>${esc(L(x))}</li>`).join("")}</ul></div>` : ""}</section>
   <section class="mine"><h2>${t("notes")}</h2><textarea id="note" class="hand" data-id="${r.id}" rows="3" placeholder="${t("nph")}" aria-label="${t("notes")}">${esc(S.notes[r.id] || "")}</textarea>
     <h2>${t("history")}</h2>${h.length ? `<p class="hint">${t("hhint")}</p><ul class="hist">${h.map((e, k) => `<li><input type="date" max="${today()}" value="${e.d}" data-id="${r.id}" data-k="${k}" aria-label="${nice(e.d)}">${starPick(e.r, `data-id="${r.id}" data-k="${k}"`)}<input type="text" class="hand" maxlength="200" data-ln="${k}" data-id="${r.id}" value="${esc(e.n)}" placeholder="${t("lnote")}" aria-label="${t("notes")}: ${nice(e.d)}"><button type="button" class="sq" data-do="unlog" data-id="${r.id}" data-k="${k}" aria-label="${t("remove")}: ${nice(e.d)}">${icon("x")}</button></li>`).join("")}</ul>` : `<p class="hint">${t("hnone")}</p>`}
     <p class="src">${t("source")}: ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(L(r.src))}</a>` : esc(L(r.src))}</p></section>${foot(k, 1)}`);
@@ -364,7 +365,7 @@ async function copy(text, msg) { try { await navigator.clipboard.writeText(text)
 /* ---------- groceries ---------- */
 function groceryRows() {
   const rows = [];
-  for (const p of S.plan) { const r = byId(p.id); if (r) for (const x of r.ing) if (x.i && !(S.gone[x.i] || []).includes(r.id)) rows.push({ i: x.i, q: Units.scale(x.q, x.u, p.n / r.serves), u: x.u, from: r.id }); }
+  for (const p of S.plan) { const r = byId(p.id); if (r) for (const x of r.ing) if (x.i && !INGREDIENTS[x.i].tap && !(S.gone[x.i] || []).includes(r.id)) rows.push({ i: x.i, q: Units.scale(x.q, x.u, p.n / r.serves), u: x.u, from: r.id }); }
   for (const o of S.own) if (o.p) rows.push({ ...o.p, from: "own" });
   const out = [...Units.total(rows).values()].map(e => {
     const pc = e.n.pc ? Math.ceil(e.n.pc - 1e-6) : 0, many = pc || (e.vague.size && !e.g && !e.ml && !Object.keys(e.n).length ? 1 : 2);

@@ -76,6 +76,7 @@ input:not([type=checkbox]),select,textarea{min-height:46px;width:100%;padding:4p
 .ings i{display:block;font-size:16px;color:var(--mut)}.grp{padding:18px 0 4px;color:var(--red)}.ings+.hint{margin-top:12px}
 section.st{padding-top:30px}.st ol{counter-reset:s;padding-top:8px}.st ol li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);padding:9px 0}.st ol li::before{content:counter(s) ".";color:var(--red)}
 .st h3{padding:22px 0 4px}
+.check{margin-top:28px;padding:14px 18px 16px;border-left:4px solid var(--sun);background:#f3b72f1f}.st .check h3{padding:0 0 4px;color:var(--red)}.check li{padding:4px 0;color:var(--mut)}
 .note{font:400 27px/1.15 var(--hand);color:var(--pen);padding-top:28px;transform:rotate(-1.5deg);transform-origin:0 50%}
 .mine{padding-top:34px}.mine h2{font-size:25px}.mine .hist{margin-top:6px}.mine h2~h2{margin-top:24px}
 textarea.hand{display:block;resize:vertical;margin-top:8px;padding:0 10px;line-height:36px;border:0;border-radius:0;background:repeating-linear-gradient(#0000 0 35px,var(--ln) 35px 36px) local}
@@ -175,7 +176,7 @@ form>label{display:block;font-style:italic;color:var(--mut)}form select{color:va
 .cover{position:relative}
 .arch{position:relative;display:block;width:clamp(230px,25vw,330px);aspect-ratio:.76;padding:9px;background:#fdf6e4;border-radius:999px 999px 3px 3px;box-shadow:0 0 0 2px var(--red),0 0 0 8px #fdf6e4,0 0 0 9.5px var(--sun),0 14px 26px #3b270f40;margin:14px 0 40px}
 .cover .arch img{width:100%;height:100%;object-fit:cover;object-position:50% 40%;border-radius:999px 999px 1px 1px;margin:0;display:block}
-.cover .sprig{position:absolute;top:-26px;right:calc(50% - clamp(150px,17vw,226px));height:auto;width:clamp(150px,16vw,205px);margin:0;pointer-events:none;filter:drop-shadow(3px 7px 6px #3b270f55)}
+.cover .arch .sprig{position:absolute;top:-40px;right:calc(-1*clamp(36px,4.5vw,61px));height:auto;width:clamp(150px,16vw,205px);border-radius:0;pointer-events:none;filter:drop-shadow(3px 7px 6px #3b270f55)}
 .cover h1{color:var(--red)}
 
 /* each recipe opens with a painting and something that smells good */
@@ -206,7 +207,7 @@ form>label{display:block;font-style:italic;color:var(--mut)}form select{color:va
   .top::before{width:calc(100% + 36px);flex-basis:calc(100% + 36px);margin:0 -18px 8px;height:38px;background-size:76px 38px}
   .book{padding-top:env(safe-area-inset-top);background-blend-mode:normal}
   .hm .cover{padding-top:30px}
-  .arch{width:min(64vw,270px);margin:0 0 34px}.cover .sprig{top:2px;right:-8px;width:min(41vw,175px)}
+  .arch{width:min(64vw,270px);margin:0 0 34px}.cover .arch .sprig{top:-28px;right:max(-60px,-13vw);width:min(41vw,175px)}
   .band{height:calc(200px + env(safe-area-inset-top));margin:calc(-1*env(safe-area-inset-top)) -18px 0}
   .rec .fruit{top:calc(108px + env(safe-area-inset-top));right:10px;width:132px;height:150px}
   .lid .panel b{font-size:clamp(46px,14.5vw,64px)}.lid .s1{width:58%;right:-7%;top:-1%}.lid .s2{width:38%;left:-5%;bottom:0}
